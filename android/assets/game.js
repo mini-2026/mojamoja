@@ -117,7 +117,16 @@ function spin(){const r=$('pic').getBoundingClientRect(),c=cur;
  mv.animate([{transform:`translate(${dx}px,${dy}px) scale(${s0})`},{transform:'none'}],{duration:900,easing:'ease-out'});
  cd.animate([{transform:'perspective(800px) rotateY(0)'},{transform:'perspective(800px) rotateY(360deg)'}],{duration:1100,easing:'ease-in-out'});
  ok.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:1100,fill:'backwards'});
- c.t=setTimeout(()=>{ov.remove();$('pic').style.visibility='';if(cur===c)win()},2000);
+ setTimeout(()=>boom(ov,mv),1000);
+ c.t=setTimeout(()=>{ov.remove();$('pic').style.visibility='';if(cur===c)win()},2400);
+}
+// 폭죽: 그림 양옆에서 색종이가 위로 터졌다가 떨어져요 (번쩍임 없이)
+function boom(ov,mv){if(!ov.isConnected)return;const cv=E('canvas',{cls:'fx'}),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,r=mv.getBoundingClientRect();ov.append(cv);
+ const C=['#ffcc33','#ff7a59','#4cc38a','#4aa8ff','#c77dff','#ff5c8a'],P=[];
+ for(const sx of [r.left+8,r.right-8])for(let k=0;k<55;k++){const a=-Math.PI/2+(sx<W/2?-1:1)*(.05+Math.random()*.4),v=9+Math.random()*8;P.push({x:sx,y:r.top+r.height*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*5,h:9+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:C[k%C.length]})}
+ const t0=performance.now();(function f(t){if(!cv.isConnected)return;const e=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,Math.min(1,(1400-e)/400));
+  for(const p of P){p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.a*1.7)));x.restore()}
+  if(e<1400)requestAnimationFrame(f)})(t0);
 }
 function spinStop(){const o=$('spin');if(!o)return false;o.remove();$('pic').style.visibility='';clearTimeout(cur&&cur.t);return true}
 function win(){const {a,w,k,i}=cur,g=got(a),wasFull=full(a),r2=rd(a)===2;
