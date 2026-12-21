@@ -1,0 +1,8 @@
+{
+ "name": "모자모자",
+ "short_name": "모자모자",
+ "description": "그림을 보고 자음·모음을 맞춰 스티커를 모으는 아이용 한글 게임",
+ "background_color": "#fff8ec",
+ "theme_color": "#fff8ec",
+ "orientation": "portrait"
+}
