@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#fff8ec">
-<meta name="app-version" content="0.1.08">
+<meta name="app-version" content="0.1.09">
 <title>모자모자</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.png">
@@ -143,6 +143,10 @@ body:has(#ov[hidden]) #ver{display:none!important}
 <style>
 .ov{position:fixed;inset:0;background:rgba(60,40,20,.45);display:none;place-items:center;padding:20px;z-index:20}
 .ov.on{display:grid}
+#spin{position:fixed;inset:0;z-index:19;background:rgba(60,40,20,.35);display:grid;place-items:center;align-content:center;gap:14px}
+#spin .cd{display:grid;place-items:center;font-size:150px;line-height:1;background:var(--card);border:3px solid var(--br);border-radius:24px;padding:14px;box-sizing:border-box;overflow:hidden;grid-template:100%/100%}
+#spin .cd .im{height:100%;width:100%;min-height:0;object-fit:contain;display:block}
+#spin .ok{font-size:34px;font-weight:800;color:#fff;-webkit-text-stroke:2px var(--br);paint-order:stroke}
 .box{background:var(--bg);border:3px solid var(--br);border-radius:22px;padding:18px;width:min(100%,360px);text-align:center}
 .box .big{font-size:96px;line-height:1.1}
 .box h2{margin:4px 0;font-size:26px}
@@ -154,8 +158,8 @@ body:has(#ov[hidden]) #ver{display:none!important}
 
 
 
-<script src="config.js?v=0.1.08"></script>
-<script src="app-info.js?v=0.1.08"></script>
-<script src="game.js?v=0.1.08"></script>
+<script src="config.js?v=0.1.09"></script>
+<script src="app-info.js?v=0.1.09"></script>
+<script src="game.js?v=0.1.09"></script>
 </body>
 </html>
