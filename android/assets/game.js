@@ -16,14 +16,16 @@ const dec=w=>[...w].map(ch=>{const c=ch.charCodeAt(0)-0xAC00,a=[CHO[Math.floor(c
 const diff=w=>{if(w.length>=4)return 4;if(w.length===3)return 3;const s=dec(w);return s.some(x=>x.parts.length>2||'ㄲㄸㅃㅆㅉ'.includes(x.parts[0])||!EASY.includes(x.parts[1]))?2:1};
 
 // 저장: {food:{사과:1|2}, voice:true}  1=스티커 2=반짝이
-let S={voice:true};
+let S={voice:true,rd:{},gd:{}};
 try{const r=JSON.parse(localStorage.getItem('jamo_st_v1')||'{}');
  if(r&&typeof r==='object'){if(typeof r.voice==='boolean')S.voice=r.voice;
-  for(const a of ALB){const o=r[a.id];if(o&&typeof o==='object'){S[a.id]={};for(const [w] of a.items)if(Object.prototype.hasOwnProperty.call(o,w)&&(o[w]===1||o[w]===2))S[a.id][w]=o[w]}}}}catch(e){}
+  for(const a of ALB){if(r.rd&&typeof r.rd==='object'&&r.rd[a.id]===2)S.rd[a.id]=2;if(r.gd&&typeof r.gd==='object'&&r.gd[a.id]===1)S.gd[a.id]=1;const o=r[a.id];if(o&&typeof o==='object'){S[a.id]={};for(const [w] of a.items)if(Object.prototype.hasOwnProperty.call(o,w)&&(o[w]===1||o[w]===2))S[a.id][w]=o[w]}}}}catch(e){}
 const save=()=>{try{localStorage.setItem('jamo_st_v1',JSON.stringify(S))}catch(e){}};
 const got=a=>S[a.id]||(S[a.id]={});
-const cnt=a=>Object.keys(got(a)).length;
+const rd=a=>S.rd[a.id]===2?2:1; // 1=스티커 모으기, 2=반짝이로 다시 모으기
+const cnt=a=>{const g=got(a),r=rd(a);return a.items.filter(([w])=>(g[w]||0)>=r).length};
 const full=a=>cnt(a)>=a.items.length;
+const gold=a=>S.gd[a.id]===1||rd(a)===2||full(a);
 const IMGR={car:[[0,50]],dino:[[0,50]],food:[[0,50]],animal:[[0,50]]}; // 받은 그림 번호 범위
 const isImg=(a,k)=>(IMGR[a.id]||[]).some(([b,e])=>k>=b&&k<e); // 받은 그림 수(앞에서부터)
 const has=(a,k)=>!!a.items[k][1]||isImg(a,k);
@@ -36,18 +38,23 @@ const locked=i=>false;
 const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id)};
 
 function home(){
- $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),pn=picN(a),R=pn>0,T=a.items.length;
-  return E('div',{cls:'alb'+(F?' gold':'')+(L?' lock':'')},E('div',{cls:'cv'},L?'🔒':pic(a,a.cv)),
-   E('div',{style:'flex:1'},E('div',{cls:'nm'},a.name,F&&E('span',{cls:'badge',text:'완성'})),
+ $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),G=gold(a),r2=rd(a)===2,pn=picN(a),R=pn>0,T=a.items.length;
+  return E('div',{cls:'alb'+(G?' gold':'')+(L?' lock':'')},E('div',{cls:'cv'},L?'🔒':pic(a,a.cv)),
+   E('div',{style:'flex:1'},E('div',{cls:'nm'},a.name,G&&E('span',{cls:'badge',text:'완성'})),
     E('div',{cls:'pg'},E('i',{style:`width:${n/T*100}%`})),
     !R?E('small',{text:'그림 준비 중이에요'}):pn<T&&E('small',{text:`그림 ${pn}/${T}장 준비됨`}),
-    R&&E('div',{cls:'bt'},E('button',{cls:'y','data-p':i,text:'놀기'}),E('button',{'data-v':i,text:`수첩 보기 ${n}/${T}`}))))}));
+    R&&E('div',{cls:'bt'},F?E('button',{cls:'y','data-r':i,text:'다시 하기'}):E('button',{cls:'y','data-p':i,text:'놀기'}),E('button',{'data-v':i,text:`${r2?'반짝이':'수첩 보기'} ${n}/${T}`}))))}));
  show('home');
 }
-$('albs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)play(+b.dataset.p);else if(b.dataset.v)album(+b.dataset.v)};
+$('albs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)play(+b.dataset.p);else if(b.dataset.v)album(+b.dataset.v);else if(b.dataset.r)again(+b.dataset.r)}
+// 다시 하기: 스티커 다 모으면 → 반짝이로 다시 모으기, 반짝이도 다 모으면 → 수첩 비우고 처음부터(금박 표지는 남음)
+function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{text:'아니요'}),ok=E('button',{cls:'y',text:'다시 하기'});
+ $('winBox').replaceChildren(E('h2',{text:a.name}),E('p',{text:r2?'수첩을 비우고 처음부터 다시 모을까요? 금박 표지는 남아요':'반짝이 스티커로 다시 모을까요? 모은 스티커는 그대로예요'}),E('div',{cls:'bt'},no,ok));
+ $('win').classList.add('on');no.onclick=()=>$('win').classList.remove('on');
+ ok.onclick=()=>{$('win').classList.remove('on');S.gd[a.id]=1;if(r2){S[a.id]={};delete S.rd[a.id]}else S.rd[a.id]=2;save();home()}};
 
 function album(i){const a=ALB[i],g=got(a);
- $('aTitle').textContent=a.name;$('aSub').textContent=`${cnt(a)} / ${a.items.length}`+(full(a)?' · 금박 수첩 완성!':'');
+ $('aTitle').textContent=a.name;$('aSub').textContent=`${rd(a)===2?'반짝이 ':''}${cnt(a)} / ${a.items.length}`+(rd(a)===2?' · 반짝이 모으는 중':full(a)?' · 금박 수첩 완성!':'');
  $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',text:'?'})));
  show('album');
 }
@@ -55,14 +62,13 @@ $('aBack').onclick=home;
 
 // 게임
 let cur=null;
-function pick(a){const g=got(a),n=cnt(a),max=1+Math.floor(n/12),ok=a.items.map((x,k)=>[...x,k]).filter(x=>has(a,x[2]));
- const normal=ok.filter(([w])=>g[w]===1);
- if(full(a)||(normal.length&&Math.random()<.2)){const p=normal.length?normal:ok;return p[Math.floor(Math.random()*p.length)]}
- let c=ok.filter(([w])=>!g[w]&&diff(w)<=max);
- if(!c.length){const u=ok.filter(([w])=>!g[w]);if(!u.length)return normal[0]||ok[0];const m=Math.min(...u.map(([w])=>diff(w)));c=u.filter(([w])=>diff(w)===m)}
+function pick(a){const g=got(a),r=rd(a),n=cnt(a),max=1+Math.floor(n/12),u=a.items.map((x,k)=>[...x,k]).filter(x=>has(a,x[2])&&(g[x[0]]||0)<r);
+ if(!u.length)return null; // 이번 판에서 다 모음 → 다시 하기 전까지 안 나옴
+ let c=u.filter(([w])=>diff(w)<=max);
+ if(!c.length){const m=Math.min(...u.map(([w])=>diff(w)));c=u.filter(([w])=>diff(w)===m)}
  return c[Math.floor(Math.random()*c.length)];
 }
-function play(i){const a=ALB[i],[w,,k]=pick(a),syl=dec(w),d=diff(w);
+function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,syl=dec(w),d=diff(w);
  cur={i,a,w,k,syl,left:syl.reduce((s,x)=>s+x.parts.length,0)};
  $('gTitle').textContent=`${a.name} ${cnt(a)}/${a.items.length}`;
  $('pic').replaceChildren(pic(a,k));voiceBtn();
@@ -94,15 +100,14 @@ function fill(s){const b=s.parentElement;
  if(--cur.left===0)setTimeout(win,350);
 }
 function speak(w){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
-function win(){const {a,w,k,i}=cur,g=got(a),wasFull=full(a),old=g[w];
- const shiny=!!old;g[w]=shiny?2:1;save();speak(w);
- const nowFull=!wasFull&&full(a);
- const wA=E('button',{text:'수첩 보기'}),wN=E('button',{cls:'y',text:'다음'});
+function win(){const {a,w,k,i}=cur,g=got(a),wasFull=full(a),r2=rd(a)===2;
+ g[w]=r2?2:1;const nowFull=!wasFull&&full(a);if(nowFull&&!r2)S.gd[a.id]=1;save();speak(w);
+ const wA=E('button',{text:'수첩 보기'}),wN=E('button',{cls:'y',text:full(a)?'처음으로':'다음'});
  $('winBox').replaceChildren(E('div',{cls:'big'},pic(a,k)),E('h2',{text:w}),
-  E('p',null,shiny?(old===2?'반짝이 스티커를 이미 가지고 있어요':'반짝이 스티커로 바뀌었어요!'):'새 스티커를 붙였어요!',nowFull&&E('br'),nowFull&&E('b',{text:`${a.name} 완성! 금박 표지가 생겼어요`})),
+  E('p',null,r2?'반짝이 스티커로 바뀌었어요!':'새 스티커를 붙였어요!',nowFull&&E('br'),nowFull&&E('b',{text:r2?`반짝이 ${a.name} 완성!`:`${a.name} 완성! 금박 표지가 생겼어요`})),
   E('div',{cls:'bt'},wA,wN));
  $('win').classList.add('on');
- wN.onclick=()=>{$('win').classList.remove('on');play(i)};
+ wN.onclick=()=>{$('win').classList.remove('on');full(a)?home():play(i)};
  wA.onclick=()=>{$('win').classList.remove('on');album(i)};
 }
 function voiceBtn(){$('gVoice').textContent=S.voice?'🔊':'🔇'}
