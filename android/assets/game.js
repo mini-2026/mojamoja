@@ -4,6 +4,10 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split('');
 const JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'.split('');
 const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const EASY='ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐ';
+// 헷갈리기 쉬운 비슷한 글자 (틀린 조각을 이 글자 위주로 섞어요)
+const SIM={'ㄱ':'ㅋㄲㄴ','ㄲ':'ㄱㅋ','ㅋ':'ㄱㄲ','ㄴ':'ㄷㄹㄱ','ㄷ':'ㅌㄹㄴㄸ','ㄸ':'ㄷㅌ','ㅌ':'ㄷㄹ','ㄹ':'ㄷㅌㄴ','ㅁ':'ㅂㅇ','ㅂ':'ㅍㅁㅃ','ㅃ':'ㅂㅍ','ㅍ':'ㅂㅁ','ㅅ':'ㅈㅊㅆ','ㅆ':'ㅅㅉ','ㅈ':'ㅊㅅㅉ','ㅉ':'ㅈㅊ','ㅊ':'ㅈㅅ','ㅇ':'ㅎㅁ','ㅎ':'ㅇㅊ',
+ 'ㅏ':'ㅑㅓㅣ','ㅑ':'ㅏㅕ','ㅓ':'ㅕㅏ','ㅕ':'ㅓㅑ','ㅗ':'ㅛㅜㅡ','ㅛ':'ㅗㅠ','ㅜ':'ㅠㅗㅡ','ㅠ':'ㅜㅛ','ㅡ':'ㅜㅗ','ㅣ':'ㅏㅓ','ㅐ':'ㅔㅒㅏ','ㅒ':'ㅐㅖ','ㅔ':'ㅐㅖㅓ','ㅖ':'ㅔㅒ',
+ 'ㅘ':'ㅝㅗ','ㅙ':'ㅞㅚ','ㅚ':'ㅟㅙ','ㅝ':'ㅘㅜ','ㅞ':'ㅙㅟ','ㅟ':'ㅚㅢ','ㅢ':'ㅟㅡ','ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄼㄹ','ㄻ':'ㄹㅁ','ㄼ':'ㄺㄹ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
 const DIS='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅓㅗㅜㅡㅣㅑㅕ'.split('');
 const ALB=[
  {id:'food',name:'음식 수첩',cv:0,items:[["사과","🍎"],["포도","🍇"],["우유","🥛"],["피자","🍕"],["수박","🍉"],["당근","🥕"],["딸기","🍓"],["라면","🍜"],["바나나","🍌"],["토마토","🍅"],["귤","🍊"],["배","🍐"],["복숭아","🍑"],["체리","🍒"],["레몬","🍋"],["파인애플","🍍"],["망고","🥭"],["키위","🥝"],["멜론","🍈"],["코코넛","🥥"],["옥수수","🌽"],["감자","🥔"],["고구마","🍠"],["버섯","🍄"],["오이","🥒"],["브로콜리","🥦"],["가지","🍆"],["마늘","🧄"],["양파","🧅"],["땅콩","🥜"],["밤","🌰"],["빵","🍞"],["치즈","🧀"],["달걀","🥚"],["햄버거","🍔"],["감자튀김","🍟"],["핫도그","🌭"],["샌드위치","🥪"],["스파게티","🍝"],["카레","🍛"],["주먹밥","🍙"],["초밥","🍣"],["만두","🥟"],["쿠키","🍪"],["케이크","🍰"],["도넛","🍩"],["사탕","🍬"],["초콜릿","🍫"],["아이스크림","🍦"],["팝콘","🍿"]]},
@@ -72,18 +76,22 @@ function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,
  cur={i,a,w,k,syl,left:syl.reduce((s,x)=>s+x.parts.length,0)};
  $('gTitle').textContent=`${a.name} ${cnt(a)}/${a.items.length}`;
  $('pic').replaceChildren(pic(a,k));voiceBtn();
- const L=syl.length;$('word').style.setProperty('--s',(L<=3?52:L===4?44:L===5?38:32)+'px');$('pic').style.fontSize=L>4?'90px':'';
+ const L=syl.length;$('word').style.setProperty('--s',(L<=3?52:L===4?44:L===5?38:L===6?32:26)+'px');$('pic').style.fontSize=L>4?'90px':'';
  $('word').replaceChildren(...syl.map((s,n)=>E('div',{cls:'syl','data-k':n},...s.parts.map((p,j)=>E('div',{cls:'slot'+(j===2?' jong':''),'data-j':p})))));
- const parts=syl.flatMap(s=>s.parts),used=new Set(parts),pool=DIS.filter(x=>!used.has(x));
- for(let k=0;k<Math.min(d+1,4)&&pool.length;k++)parts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ const parts=syl.flatMap(s=>s.parts),used=new Set(parts),pool=DIS.filter(x=>!used.has(x)),mix=a=>a.sort(()=>Math.random()-.5);
+ const like=mix([...new Set(parts.flatMap(x=>[...(SIM[x]||'')]))].filter(x=>!used.has(x))),more=Math.max(2,Math.min(d+3,7,20-parts.length)); // 긴 단어는 조각이 너무 많아지지 않게
+ for(const x of [...like,...mix(pool.filter(x=>!like.includes(x)))].slice(0,more))parts.push(x);
  parts.sort(()=>Math.random()-.5);
  show('game');
  const P=$('pool');P.replaceChildren();
- requestAnimationFrame(()=>{const W=P.clientWidth,H=Math.max(P.clientHeight,140),cols=Math.max(3,Math.floor(W/74)),rows=Math.ceil(parts.length/cols),cw=W/cols,ch=H/rows;
+ requestAnimationFrame(()=>{const W=P.clientWidth,H=Math.max(P.clientHeight,100),n=parts.length;
+  // 글자 조각이 많거나 화면이 작으면 조각 크기를 줄여서 겹치지 않게
+  let T=56,cols,rows;for(;;T-=4){cols=Math.max(3,Math.floor(W/(T+18)));rows=Math.ceil(n/cols);if(rows*(T+6)<=H&&cols*(T+6)<=W||T<=36){if(rows*(T+6)>H){cols=Math.max(cols,Math.ceil(n/Math.max(1,Math.floor(H/(T+6)))))}rows=Math.ceil(n/cols);break}}
+  const cw=W/cols,ch=H/rows;
   const cells=[...Array(cols*rows).keys()].sort(()=>Math.random()-.5);
-  parts.forEach((p,k)=>{const c=cells[k],t=document.createElement('div');t.className='tile';t.textContent=p;t.dataset.j=p;
-   const x=(c%cols)*cw+(cw-56)/2+(Math.random()-.5)*Math.max(0,cw-62),y=Math.floor(c/cols)*ch+(ch-56)/2+(Math.random()-.5)*Math.max(0,ch-62);
-   t.hx=Math.round(Math.max(0,Math.min(W-56,x)));t.hy=Math.round(Math.max(0,Math.min(H-56,y)));t.style.left=t.hx+'px';t.style.top=t.hy+'px';
+  parts.forEach((p,k)=>{const c=cells[k],t=document.createElement('div');t.className='tile';t.textContent=p;t.dataset.j=p;if(T<56)t.style.cssText=`width:${T}px;height:${T}px;font-size:${Math.round(T*.57)}px`;
+   const x=(c%cols)*cw+(cw-T)/2+(Math.random()-.5)*Math.max(0,cw-T-6),y=Math.floor(c/cols)*ch+(ch-T)/2+(Math.random()-.5)*Math.max(0,ch-T-6);
+   t.hx=Math.round(Math.max(0,Math.min(W-T,x)));t.hy=Math.round(Math.max(0,Math.min(H-T,y)));t.style.left=t.hx+'px';t.style.top=t.hy+'px';
    drag(t);P.appendChild(t)})});
 }
 function drag(t){let sx,sy,ox,oy;
@@ -97,9 +105,21 @@ function drag(t){let sx,sy,ox,oy;
 }
 function fill(s){const b=s.parentElement;
  if(!b.querySelector('.slot:not(.f)')){b.classList.add('done');b.textContent=cur.syl[+b.dataset.k].ch}
- if(--cur.left===0)setTimeout(win,350);
+ if(--cur.left===0)cur.t=setTimeout(spin,350);
 }
 function speak(w){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+// 정답 연출: 그림이 가운데로 와서 좌우로 한 바퀴 돌고 '정답!' → 스티커 창
+function spin(){const r=$('pic').getBoundingClientRect(),c=cur;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!r.width||!document.body.animate)return win();
+ const cd=E('div',{cls:'cd'},pic(c.a,c.k)),mv=E('div',null,cd),ok=E('div',{cls:'ok',text:'정답!'}),ov=E('div',{id:'spin'},mv,ok);document.body.append(ov);$('pic').style.visibility='hidden';
+ const sz=Math.min(innerWidth*.6,240);cd.style.cssText=`width:${sz}px;height:${sz}px`;
+ const f=mv.getBoundingClientRect(),dx=r.left+r.width/2-(f.left+f.width/2),dy=r.top+r.height/2-(f.top+f.height/2),s0=Math.min(1,r.height/sz);
+ mv.animate([{transform:`translate(${dx}px,${dy}px) scale(${s0})`},{transform:'none'}],{duration:900,easing:'ease-out'});
+ cd.animate([{transform:'perspective(800px) rotateY(0)'},{transform:'perspective(800px) rotateY(360deg)'}],{duration:1100,easing:'ease-in-out'});
+ ok.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:1100,fill:'backwards'});
+ c.t=setTimeout(()=>{ov.remove();$('pic').style.visibility='';if(cur===c)win()},2000);
+}
+function spinStop(){const o=$('spin');if(!o)return false;o.remove();$('pic').style.visibility='';clearTimeout(cur&&cur.t);return true}
 function win(){const {a,w,k,i}=cur,g=got(a),wasFull=full(a),r2=rd(a)===2;
  g[w]=r2?2:1;const nowFull=!wasFull&&full(a);if(nowFull&&!r2)S.gd[a.id]=1;save();speak(w);
  const wA=E('button',{text:'수첩 보기'}),wN=E('button',{cls:'y',text:full(a)?'처음으로':'다음'});
@@ -117,6 +137,7 @@ $('gBack').onclick=home;
 // 뒤로 가기: 정보 창 → 스티커 창 → 앞 화면 → 처음 화면이면 앱 닫기
 window.onBackKey=()=>{
  if(window.AppInfo&&AppInfo.isOpen()){AppInfo.close();return true}
+ if(spinStop()){home();return true}
  if($('win').classList.contains('on')){$('win').classList.remove('on');home();return true}
  if(!$('home').classList.contains('on')){home();return true}
  return false;
