@@ -39,7 +39,7 @@ const E=(tag,at,...kids)=>{const e=document.createElement(tag);for(const k in at
 const pic=(a,k)=>!isImg(a,k)&&a.items[k][1]||E('img',{cls:'im',src:`img/${a.id}_${String(k).padStart(2,'0')}.webp`,alt:''});
 const locked=i=>false;
 
-const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id)};
+const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);document.body.dataset.bg=id==='game'?ALB[cur.i].id:''};
 
 function home(){
  $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),G=gold(a),r2=rd(a)===2,pn=picN(a),R=pn>0,T=a.items.length;
