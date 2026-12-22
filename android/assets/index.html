@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#fff8ec">
-<meta name="app-version" content="1.0.1">
+<meta name="app-version" content="1.0.2">
 <title>모자모자</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.png">
@@ -76,16 +76,16 @@ body:has(#ov[hidden]) #ver{display:none!important}
 <style>
 .albs{display:grid;gap:14px;overflow:auto}
 .alb{display:flex;align-items:center;gap:14px;border:3px solid var(--br);border-radius:20px;background:var(--card);padding:14px}
-.alb .cv{width:76px;height:96px;border:3px solid var(--br);border-radius:10px;display:grid;place-items:center;font-size:40px;flex:none;background:#ffe9b8}
-.alb .cv .im{width:62px;height:62px}
-.alb.gold .cv{background:linear-gradient(135deg,#ffe27a,#e7b11c 60%,#ffe9a3);}
+.alb .cv{width:88px;height:98px;display:grid;place-items:center;font-size:40px;flex:none}
+.alb .cv img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(90,58,30,.3))}
+.alb.gold .cv img{filter:sepia(1) saturate(2.6) hue-rotate(-10deg) brightness(.93) drop-shadow(0 2px 2px rgba(150,100,0,.55))}
 .alb.lock{opacity:.55}
 .alb .nm{font-size:22px}
 .alb .pg{height:12px;border:2px solid var(--br);border-radius:8px;background:#f3e6cf;margin:6px 0 8px;overflow:hidden}
 .alb .pg i{display:block;height:100%;background:var(--y)}
 .alb .bt{display:flex;gap:8px;flex-wrap:wrap}
 .alb .bt button{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:15px}
-@media(max-width:370px){.alb .bt button{padding-left:8px;padding-right:8px;font-size:14px}}
+@media(max-width:370px){.alb{gap:10px;padding:12px}.alb .cv{width:66px;height:80px}.alb .bt{gap:6px}.alb .bt button{padding-left:8px;padding-right:8px;font-size:14px}}
 .badge{font-size:13px;background:var(--y);border:2px solid var(--br);border-radius:10px;padding:0 6px;margin-left:6px}
 </style>
 <section class="scr on" id="home">
@@ -163,8 +163,8 @@ body:has(#ov[hidden]) #ver{display:none!important}
 
 
 
-<script src="config.js?v=1.0.1"></script>
-<script src="app-info.js?v=1.0.1"></script>
-<script src="game.js?v=1.0.1"></script>
+<script src="config.js?v=1.0.2"></script>
+<script src="app-info.js?v=1.0.2"></script>
+<script src="game.js?v=1.0.2"></script>
 </body>
 </html>
