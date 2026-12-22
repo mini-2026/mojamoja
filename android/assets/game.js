@@ -76,7 +76,7 @@ function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,
  cur={i,a,w,k,syl,left:syl.reduce((s,x)=>s+x.parts.length,0)};
  $('gTitle').textContent=`${a.name} ${cnt(a)}/${a.items.length}`;
  $('pic').replaceChildren(pic(a,k));voiceBtn();
- const L=syl.length;$('word').style.setProperty('--s',(L<=3?52:L===4?44:L===5?38:L===6?32:26)+'px');$('pic').style.fontSize=L>4?'90px':'';
+ const L=syl.length;$('word').style.setProperty('--s',(L<=3?52:L===4?44:L===5?38:L===6?32:26)+'px');$('pic').style.fontSize=L>4?'clamp(90px,34vh - 128px,120px)':'';
  $('word').replaceChildren(...syl.map((s,n)=>E('div',{cls:'syl','data-k':n},...s.parts.map((p,j)=>E('div',{cls:'slot'+(j===2?' jong':''),'data-j':p})))));
  const parts=syl.flatMap(s=>s.parts),used=new Set(parts),pool=DIS.filter(x=>!used.has(x)),mix=a=>a.sort(()=>Math.random()-.5);
  const like=mix([...new Set(parts.flatMap(x=>[...(SIM[x]||'')]))].filter(x=>!used.has(x))),more=Math.max(2,Math.min(d+3,7,20-parts.length)); // 긴 단어는 조각이 너무 많아지지 않게
@@ -108,6 +108,7 @@ function fill(s){const b=s.parentElement;
  if(--cur.left===0)cur.t=setTimeout(spin,350);
 }
 function speak(w){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+const BOOM=2600; // 폭죽 시간(ms)
 // 정답 연출: 그림이 가운데로 와서 좌우로 한 바퀴 돌고 '정답!' → 스티커 창
 function spin(){const r=$('pic').getBoundingClientRect(),c=cur;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!r.width||!document.body.animate)return win();
@@ -118,15 +119,31 @@ function spin(){const r=$('pic').getBoundingClientRect(),c=cur;
  cd.animate([{transform:'perspective(800px) rotateY(0)'},{transform:'perspective(800px) rotateY(360deg)'}],{duration:1100,easing:'ease-in-out'});
  ok.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:1100,fill:'backwards'});
  setTimeout(()=>boom(ov,mv),1000);
- c.t=setTimeout(()=>{ov.remove();$('pic').style.visibility='';if(cur===c)win()},2400);
+ c.t=setTimeout(()=>{ov.remove();$('pic').style.visibility='';if(cur===c)win()},1000+BOOM);
 }
-// 폭죽: 그림 양옆에서 색종이가 위로 터졌다가 떨어져요 (번쩍임 없이)
-function boom(ov,mv){if(!ov.isConnected)return;const cv=E('canvas',{cls:'fx'}),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,r=mv.getBoundingClientRect();ov.append(cv);
- const C=['#ffcc33','#ff7a59','#4cc38a','#4aa8ff','#c77dff','#ff5c8a'],P=[];
- for(const sx of [r.left+8,r.right-8])for(let k=0;k<55;k++){const a=-Math.PI/2+(sx<W/2?-1:1)*(.05+Math.random()*.4),v=9+Math.random()*8;P.push({x:sx,y:r.top+r.height*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*5,h:9+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:C[k%C.length]})}
- const t0=performance.now();(function f(t){if(!cv.isConnected)return;const e=t-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,Math.min(1,(1400-e)/400));
-  for(const p of P){p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.a*1.7)));x.restore()}
-  if(e<1400)requestAnimationFrame(f)})(t0);
+// 폭죽: 양옆에서 색종이가 솟고, 불꽃이 차례로 올라가 동그라미·하트·별·꽃비 모양으로 퍼져요 (그림 뒤쪽, 번쩍임 없이)
+function boom(ov,mv){if(!ov.isConnected)return;const cv=E('canvas',{cls:'fx'}),x=cv.getContext('2d'),W=innerWidth,H=innerHeight,D=Math.min(2,devicePixelRatio||1),r=mv.getBoundingClientRect(),R=Math.random,END=BOOM;
+ cv.width=W*D;cv.height=H*D;x.scale(D,D);ov.prepend(cv);
+ const C=['#ffd34d','#ff7a59','#5fe0a0','#5cb8ff','#d79bff','#ff7fb0'],P=[],Q=[],U=Math.min(W,H*.6)/360;
+ for(const d of [-1,1])for(let k=0;k<65;k++){const a=-Math.PI/2+d*(.02+R()*.5),v=8+R()*10;P.push({x:d<0?r.left+8:r.right-8,y:r.top+r.height*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+R()*5,h:9+R()*6,a:R()*6,va:(R()-.5)*.4,c:C[k%6],o:k%3===0})}
+ // [가로, 세로, 모양, 시작 시각]
+ const F=[[.22,.2,0,0],[.78,.16,1,170],[.5,.11,3,360],[.17,.74,2,560],[.83,.76,0,740],[.3,.13,1,960],[.72,.24,2,1120],[.5,.8,3,1280]].map(([fx,fy,m,t],k)=>({x:W*(fx+(R()-.5)*.06),y:H*fy,m,t,c:C[k%6],c2:C[(k+2)%6]}));
+ const burst=f=>{const n=f.m===3?54:44;for(let k=0;k<n;k++){const a=k/n*Math.PI*2-Math.PI/2;let u=Math.cos(a),v=Math.sin(a),s=5.2;
+   if(f.m===1){const q=a+Math.PI/2;u=Math.sin(q)**3;v=-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q))/16}
+   else if(f.m===2){const z=k/n*10,g=Math.floor(z),pt=i=>{const b=i*Math.PI/5-Math.PI/2,l=i%2?.45:1;return[Math.cos(b)*l,Math.sin(b)*l]},A=pt(g),B=pt(g+1);u=A[0]+(B[0]-A[0])*(z-g);v=A[1]+(B[1]-A[1])*(z-g)}
+   else if(f.m===3)s=2+R()*4.2;
+   Q.push({x:f.x,y:f.y,vx:u*s*U,vy:v*s*U,c:f.m===3?C[0]:f.c,l:0,m:f.m===3?1150:950,g:f.m===3?.055:.025,z:3.4,p:[]});
+   if(f.m!==3&&k%2)Q.push({x:f.x,y:f.y,vx:u*s*.5*U,vy:v*s*.5*U,c:f.c2,l:0,m:850,g:.025,z:2.8,p:[]})}};
+ const UP=420;let last=0,t0=0;x.lineCap='round';
+ requestAnimationFrame(function f(t){if(!cv.isConnected)return;if(!t0)t0=last=t;const e=t-t0,dt=Math.min(50,t-last),n=dt/16.7;last=t;x.clearRect(0,0,W,H);const end=Math.max(0,Math.min(1,(END-e)/400));
+  for(const q of F){if(q.done||e<q.t)continue;const k=(e-q.t)/UP;if(k>=1){q.done=1;burst(q);continue}
+   const y=k=>H+(q.y-H)*(1-(1-k)*(1-k));x.globalAlpha=end;x.strokeStyle=q.c;x.lineWidth=4;x.beginPath();x.moveTo(q.x,y(Math.max(0,k-.16)));x.lineTo(q.x,y(k));x.stroke()}
+  for(let i=Q.length;i--;){const p=Q[i];p.l+=dt;if(p.l>=p.m){Q.splice(i,1);continue}
+   p.p.push(p.x,p.y);if(p.p.length>12)p.p.splice(0,2);const d=Math.pow(.955,n);p.vx*=d;p.vy=p.vy*d+p.g*n;p.x+=p.vx*n;p.y+=p.vy*n;
+   const al=end*Math.min(1,(p.m-p.l)/450);x.strokeStyle=x.fillStyle=p.c;x.globalAlpha=al*.45;x.lineWidth=p.z*.8;x.beginPath();x.moveTo(p.p[0],p.p[1]);x.lineTo(p.x,p.y);x.stroke();x.globalAlpha=al;x.beginPath();x.arc(p.x,p.y,p.z,0,7);x.fill()}
+  x.globalAlpha=end;
+  for(const p of P){const d=Math.pow(.985,n);p.vy=(p.vy+.26*n)*d;p.vx*=d;p.x+=p.vx*n;p.y+=p.vy*n;p.a+=p.va*n;if(p.y>H+20)continue;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(1,Math.abs(Math.cos(p.a*1.7)));x.fillStyle=p.c;if(p.o){x.beginPath();x.arc(0,0,p.w*.7,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+  if(e<END)requestAnimationFrame(f)});
 }
 function spinStop(){const o=$('spin');if(!o)return false;o.remove();$('pic').style.visibility='';clearTimeout(cur&&cur.t);return true}
 function win(){const {a,w,k,i}=cur,g=got(a),wasFull=full(a),r2=rd(a)===2;
