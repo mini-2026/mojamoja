@@ -43,7 +43,7 @@ const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.tog
 
 function home(){
  $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),G=gold(a),r2=rd(a)===2,pn=picN(a),R=pn>0,T=a.items.length;
-  return E('div',{cls:'alb'+(G?' gold':'')+(L?' lock':'')},E('div',{cls:'cv'},L?'🔒':pic(a,a.cv)),
+  return E('div',{cls:'alb'+(G?' gold':'')+(L?' lock':'')},E('div',{cls:'cv'},L?'🔒':E('img',{src:`img/cover_${a.id}.webp`,alt:''})),
    E('div',{style:'flex:1'},E('div',{cls:'nm'},a.name,G&&E('span',{cls:'badge',text:'완성'})),
     E('div',{cls:'pg'},E('i',{style:`width:${n/T*100}%`})),
     !R?E('small',{text:'그림 준비 중이에요'}):pn<T&&E('small',{text:`그림 ${pn}/${T}장 준비됨`}),
