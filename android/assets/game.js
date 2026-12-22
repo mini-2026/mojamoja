@@ -59,7 +59,7 @@ function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{text:'아니요'}),
 
 function album(i){const a=ALB[i],g=got(a);
  $('aTitle').textContent=a.name;$('aSub').textContent=`${rd(a)===2?'반짝이 ':''}${cnt(a)} / ${a.items.length}`+(rd(a)===2?' · 반짝이 모으는 중':full(a)?' · 금박 수첩 완성!':'');
- $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',text:'?'})));
+ $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
  show('album');
 }
 $('aBack').onclick=home;
