@@ -69,7 +69,10 @@ let cur=null;
 function pick(a){const g=got(a),r=rd(a),n=cnt(a),max=1+Math.floor(n/12),u=a.items.map((x,k)=>[...x,k]).filter(x=>has(a,x[2])&&(g[x[0]]||0)<r);
  if(!u.length)return null; // 이번 판에서 다 모음 → 다시 하기 전까지 안 나옴
  let c=u.filter(([w])=>diff(w)<=max);
- if(!c.length){const m=Math.min(...u.map(([w])=>diff(w)));c=u.filter(([w])=>diff(w)===m)}
+ if(!c.length){const m=Math.min(...u.map(([w])=>diff(w)));c=u.filter(([w])=>diff(w)===m);
+  /* 공룡 수첩처럼 쉬운 낱말이 아예 없는 수첩: 짧은 낱말부터 나오게 하고, 모을수록 긴 낱말이 열린다 */
+  const lim=3+Math.floor(n/6),sh=c.filter(([w])=>w.length<=lim);
+  if(sh.length)c=sh;else{const mn=Math.min(...c.map(([w])=>w.length));c=c.filter(([w])=>w.length===mn)}}
  return c[Math.floor(Math.random()*c.length)];
 }
 function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,syl=dec(w),d=diff(w);
