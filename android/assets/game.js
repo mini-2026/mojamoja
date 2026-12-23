@@ -42,6 +42,9 @@ const locked=i=>false;
 const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);document.body.dataset.bg=id==='game'?ALB[cur.i].id:''};
 
 function home(){
+ if(cur){clearTimeout(cur.t);cur=null}
+ const sp=document.getElementById('spin');if(sp){sp.remove();const pv=document.getElementById('pic');if(pv)pv.style.visibility=''}
+ const wb=document.getElementById('win');if(wb)wb.classList.remove('on');
  $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),G=gold(a),r2=rd(a)===2,pn=picN(a),R=pn>0,T=a.items.length;
   return E('div',{cls:'alb'+(G?' gold':'')+(L?' lock':'')},E('div',{cls:'cv'},L?'🔒':E('img',{src:`img/cover_${a.id}.webp`,alt:''})),
    E('div',{style:'flex:1'},E('div',{cls:'nm'},a.name,G&&E('span',{cls:'badge',text:'완성'})),
@@ -49,7 +52,12 @@ function home(){
     !R?E('small',{text:'그림 준비 중이에요'}):pn<T&&E('small',{text:`그림 ${pn}/${T}장 준비됨`}),
     R&&E('div',{cls:'bt'},F?E('button',{cls:'y','data-r':i,text:'다시 하기'}):E('button',{cls:'y','data-p':i,text:'놀기'}),E('button',{'data-v':i,text:`${r2?'반짝이':'수첩 보기'} ${n}/${T}`}))))}));
  show('home');
+ moreHint();
 }
+// 목록이 화면 밖까지 이어지면 아래쪽을 살짝 흐리게 해서 더 있다는 걸 보여 줘요
+function moreHint(){const el=$('albs');if(!el)return;
+ const f=()=>el.classList.toggle('more',el.scrollHeight-el.clientHeight-el.scrollTop>8);
+ requestAnimationFrame(f);if(!el.dataset.mh){el.dataset.mh='1';el.addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}}
 $('albs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)play(+b.dataset.p);else if(b.dataset.v)album(+b.dataset.v);else if(b.dataset.r)again(+b.dataset.r)}
 // 다시 하기: 스티커 다 모으면 → 반짝이로 다시 모으기, 반짝이도 다 모으면 → 수첩 비우고 처음부터(금박 표지는 남음)
 function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{text:'아니요'}),ok=E('button',{cls:'y',text:'다시 하기'});
@@ -58,8 +66,8 @@ function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{text:'아니요'}),
  ok.onclick=()=>{$('win').classList.remove('on');S.gd[a.id]=1;if(r2){S[a.id]={};delete S.rd[a.id]}else S.rd[a.id]=2;save();home()}};
 
 function album(i){const a=ALB[i],g=got(a);
- $('aTitle').textContent=a.name;$('aSub').textContent=`${rd(a)===2?'반짝이 ':''}${cnt(a)} / ${a.items.length}`+(rd(a)===2?' · 반짝이 모으는 중':full(a)?' · 금박 수첩 완성!':'');
- $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
+ $('aTitle').textContent=a.name;$('aSub').textContent=`${rd(a)===2?'반짝이 ':''}${cnt(a)} / ${a.items.length}`+(rd(a)===2?(full(a)?' · 반짝이 수첩 완성!':' · 반짝이 모으는 중'):full(a)?' · 금박 수첩 완성!':'');
+ $('aGrid').replaceChildren(...a.items.map(([w],k)=>(g[w]||0)>=rd(a)?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
  show('album');
 }
 $('aBack').onclick=home;
@@ -88,6 +96,9 @@ function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,
  show('game');
  const P=$('pool');P.replaceChildren();
  requestAnimationFrame(()=>{const W=P.clientWidth,H=Math.max(P.clientHeight,100),n=parts.length;
+  // 글자칸이 화면 폭을 넘으면 한 줄에 들어가게 줄여요 (세 글자 낱말이 두 줄로 쪼개지던 문제)
+  {const WD=$('word'),ww=WD.clientWidth||W,base=L<=3?52:L===4?44:L===5?38:L===6?32:26,fit=Math.floor((ww-21*L-6*(L-1))/(2*L));
+   WD.style.setProperty('--s',(fit<base&&fit>=30?fit:base)+'px')}
   // 글자 조각이 많거나 화면이 작으면 조각 크기를 줄여서 겹치지 않게
   let T=56,cols,rows;for(;;T-=4){cols=Math.max(3,Math.floor(W/(T+18)));rows=Math.ceil(n/cols);if(rows*(T+6)<=H&&cols*(T+6)<=W||T<=36){if(rows*(T+6)>H){cols=Math.max(cols,Math.ceil(n/Math.max(1,Math.floor(H/(T+6)))))}rows=Math.ceil(n/cols);break}}
   const cw=W/cols,ch=H/rows;
@@ -108,8 +119,11 @@ function drag(t){let sx,sy,ox,oy;
 }
 function fill(s){const b=s.parentElement;
  if(!b.querySelector('.slot:not(.f)')){b.classList.add('done');b.textContent=cur.syl[+b.dataset.k].ch}
- if(--cur.left===0)cur.t=setTimeout(spin,350);
+ if(--cur.left===0){award();cur.t=setTimeout(spin,350)}
 }
+// 글자를 다 맞춘 순간 바로 저장해요 (연출 중에 나가도 스티커가 남아요)
+function award(){const c=cur;if(!c||c.done)return;const a=c.a,g=got(a),wasFull=full(a);
+ c.r2=rd(a)===2;g[c.w]=c.r2?2:1;c.nowFull=!wasFull&&full(a);if(c.nowFull&&!c.r2)S.gd[a.id]=1;c.done=1;save();}
 function speak(w){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
 const BOOM=2600; // 폭죽 시간(ms)
 // 정답 연출: 그림이 가운데로 와서 좌우로 한 바퀴 돌고 '정답!' → 스티커 창
@@ -148,9 +162,8 @@ function boom(ov,mv){if(!ov.isConnected)return;const cv=E('canvas',{cls:'fx'}),x
   for(const p of P){const d=Math.pow(.985,n);p.vy=(p.vy+.26*n)*d;p.vx*=d;p.x+=p.vx*n;p.y+=p.vy*n;p.a+=p.va*n;if(p.y>H+20)continue;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(1,Math.abs(Math.cos(p.a*1.7)));x.fillStyle=p.c;if(p.o){x.beginPath();x.arc(0,0,p.w*.7,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
   if(e<END)requestAnimationFrame(f)});
 }
-function spinStop(){const o=$('spin');if(!o)return false;o.remove();$('pic').style.visibility='';clearTimeout(cur&&cur.t);return true}
-function win(){const {a,w,k,i}=cur,g=got(a),wasFull=full(a),r2=rd(a)===2;
- g[w]=r2?2:1;const nowFull=!wasFull&&full(a);if(nowFull&&!r2)S.gd[a.id]=1;save();speak(w);
+function spinStop(){const o=$('spin');if(!o)return false;o.remove();$('pic').style.visibility='';if(cur)clearTimeout(cur.t);return true}
+function win(){award();const {a,w,k,i}=cur,r2=cur.r2,nowFull=cur.nowFull;speak(w);
  const wA=E('button',{text:'수첩 보기'}),wN=E('button',{cls:'y',text:full(a)?'처음으로':'다음'});
  $('winBox').replaceChildren(E('div',{cls:'big'},pic(a,k)),E('h2',{text:w}),
   E('p',null,r2?'반짝이 스티커로 바뀌었어요!':'새 스티커를 붙였어요!',nowFull&&E('br'),nowFull&&E('b',{text:r2?`반짝이 ${a.name} 완성!`:`${a.name} 완성! 금박 표지가 생겼어요`})),
@@ -171,6 +184,39 @@ window.onBackKey=()=>{
  if(!$('home').classList.contains('on')){home();return true}
  return false;
 };
+// 기록 백업: 파일 하나로 저장하고 불러와요. 불러온 값은 다시 켤 때 위의 저장값 검사를 그대로 거쳐요
+const BKMAX=262144,BKK='jamo_st_v1';
+function bkAsk(h,p,btn,cb){const no=E('button',{text:btn?'아니요':'닫기'}),yes=btn?E('button',{cls:'y',text:btn}):null;
+ $('winBox').replaceChildren(E('h2',{text:h}),E('p',{text:p}),E('div',{cls:'bt'},no,yes));
+ $('win').classList.add('on');no.onclick=()=>$('win').classList.remove('on');
+ if(yes)yes.onclick=()=>{$('win').classList.remove('on');cb()};}
+function bkMake(){save();return JSON.stringify({app:'mojamoja',v:1,at:new Date().toISOString().slice(0,10),d:{[BKK]:localStorage.getItem(BKK)||'{}'}})}
+function bkRead(t){if(typeof t!=='string'||!t||t.length>BKMAX)return null;let o,m;
+ try{o=JSON.parse(t)}catch(e){return null}
+ if(!o||typeof o!=='object'||o.app!=='mojamoja'||o.v!==1||!o.d||typeof o.d!=='object'||typeof o.d[BKK]!=='string'||o.d[BKK].length>BKMAX)return null;
+ try{m=JSON.parse(o.d[BKK])}catch(e){return null}
+ if(!m||typeof m!=='object'||Array.isArray(m))return null;
+ let n=0;for(const a of ALB){const g=m[a.id];if(g&&typeof g==='object'&&!Array.isArray(g))for(const [w] of a.items)if(Object.prototype.hasOwnProperty.call(g,w))n++}
+ return{t:o.d[BKK],at:/^\d{4}-\d\d-\d\d$/.test(o.at||'')?o.at:'',n}}
+function bkText(t){const r=bkRead(t);
+ if(!r)return bkAsk('불러올 수 없는 파일이에요','모자모자에서 저장한 백업 파일을 골라 주세요. 지금 기록은 그대로예요');
+ bkAsk('이 기록으로 바꿀까요?',(r.at?r.at+'에 저장한 기록 · ':'')+`스티커 ${r.n}장. 지금 기록은 사라져요`,'바꾸기',()=>{
+  try{localStorage.setItem(BKK,r.t)}catch(e){return bkAsk('바꾸지 못했어요','휴대폰 저장 공간을 확인하고 다시 해 주세요')}
+  location.reload()})}
+window.onBackupText=bkText;
+window.onBackupSaved=ok=>bkAsk(ok?'백업했어요':'저장하지 못했어요',ok?'휴대폰을 바꾸면 이 파일을 새 휴대폰으로 옮긴 뒤 불러와요':'저장할 곳을 바꿔서 다시 해 보세요');
+if(window.APP_INFO)APP_INFO.backup={
+ save(){let t;try{t=bkMake()}catch(e){return window.onBackupSaved(false)}
+  const n='mojamoja-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'.json',B=window.Bridge;
+  if(B&&B.saveBackup)return B.saveBackup(t);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)},
+ open(){const B=window.Bridge;if(B&&B.pickBackup)return B.pickBackup();
+  const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(f.size>BKMAX*3)return bkText('');
+   const r=new FileReader();r.onload=()=>bkText(String(r.result));r.onerror=()=>bkText('');r.readAsText(f)};
+  i.click()}};
+
 window.onAppPause=()=>{save();try{speechSynthesis.cancel()}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')window.onBackKey()});
 home();

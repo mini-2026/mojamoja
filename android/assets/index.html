@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#fff8ec">
-<meta name="app-version" content="1.0.7">
+<meta name="app-version" content="1.0.8">
 <title>모자모자</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.png">
@@ -79,6 +79,7 @@ body:has(#ov[hidden]) #ver{display:none!important}
 
 <style>
 .albs{display:grid;gap:14px;overflow:auto}
+.albs.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 .alb{display:flex;align-items:center;gap:14px;border:3px solid var(--br);border-radius:20px;background:var(--card);padding:14px}
 .alb .cv{width:88px;height:98px;display:grid;place-items:center;font-size:40px;flex:none}
 .alb .cv img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(90,58,30,.3))}
@@ -168,8 +169,8 @@ body:has(#ov[hidden]) #ver{display:none!important}
 
 
 
-<script src="config.js?v=1.0.7"></script>
-<script src="app-info.js?v=1.0.7"></script>
-<script src="game.js?v=1.0.7"></script>
+<script src="config.js?v=1.0.8"></script>
+<script src="app-info.js?v=1.0.8"></script>
+<script src="game.js?v=1.0.8"></script>
 </body>
 </html>
