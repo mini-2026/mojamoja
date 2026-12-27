@@ -24,7 +24,7 @@ let S={voice:true,rd:{},gd:{}};
 try{const r=JSON.parse(localStorage.getItem('jamo_st_v1')||'{}');
  if(r&&typeof r==='object'){if(typeof r.voice==='boolean')S.voice=r.voice;
   for(const a of ALB){if(r.rd&&typeof r.rd==='object'&&r.rd[a.id]===2)S.rd[a.id]=2;if(r.gd&&typeof r.gd==='object'&&r.gd[a.id]===1)S.gd[a.id]=1;const o=r[a.id];if(o&&typeof o==='object'){S[a.id]={};for(const [w] of a.items)if(Object.prototype.hasOwnProperty.call(o,w)&&(o[w]===1||o[w]===2))S[a.id][w]=o[w]}}}}catch(e){}
-const save=()=>{try{localStorage.setItem('jamo_st_v1',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('jamo_st_v1',JSON.stringify(S));if(window.saveOk)saveOk()}catch(e){if(window.saveFail)saveFail()}};
 const got=a=>S[a.id]||(S[a.id]={});
 const rd=a=>S.rd[a.id]===2?2:1; // 1=스티커 모으기, 2=반짝이로 다시 모으기
 const cnt=a=>{const g=got(a),r=rd(a);return a.items.filter(([w])=>(g[w]||0)>=r).length};
