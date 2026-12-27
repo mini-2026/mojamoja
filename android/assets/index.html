@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#fff8ec">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.0.11">
+<meta name="app-version" content="1.0.12">
 <title>모자모자</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.png">
@@ -24,7 +24,8 @@ body[data-bg=animal]{background:#fff7da url(img/bg_animal.webp) 50% 100%/cover n
 body[data-bg=car]{background:#e2f1fa url(img/bg_car.webp) 50% 100%/cover no-repeat}
 body[data-bg=dino]{background:#e6f5ee url(img/bg_dino.webp) 50% 100%/cover no-repeat}
 h1{font-size:34px;line-height:1.05;margin:10px 0 4px;text-align:center}
-.sub{text-align:center;color:#8a6a48;margin:0 0 16px}
+button.bad{color:#c0392b}
+.sub{word-break:keep-all;text-align:center;color:#8a6a48;margin:0 0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
@@ -39,10 +40,10 @@ h1{font-size:34px;line-height:1.05;margin:10px 0 4px;text-align:center}
 #ver::after{content:"";position:absolute;inset:-11px -8px}
 body:has(#ov[hidden]) #ver{display:none!important}
 /* 정보 창 — 모든 앱·게임 같은 카드 묶음(12/13). 아래 앱 CSS를 덮어써요 */
-.ai-sheet{--ai-bg:#1B1F27;--ai-card:#242A35;--ai-ink:#EDEFF3;--ai-ink2:#A9B1BE;--ai-line:#343B48;--ai-btn:#323947}
+.ai-sheet{--ai-bg:#F4F5F7;--ai-card:#FFFFFF;--ai-ink:#1C2128;--ai-ink2:#5B6472;--ai-line:#E4E7EB;--ai-btn:#EEF0F3}
 .ai-sheet{background:var(--ai-bg)!important;color:var(--ai-ink)!important;border:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.18)!important;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;font-size:15px!important;line-height:1.55!important;word-break:keep-all}
 .ai-sheet .ai-h{display:flex!important;align-items:center;gap:10px;margin:6px 0 0!important;padding-right:48px;font:800 22px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;color:var(--ai-ink)!important}
-.ai-sheet .ai-v{display:inline-flex!important;align-items:center;height:26px;padding:0 10px!important;margin:0!important;border-radius:999px!important;background:#FFFFFF!important;color:#6B6F76!important;box-shadow:inset 0 0 0 1.5px #D9DCE1!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important}
+.ai-sheet .ai-v{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;align-items:center;height:26px;padding:0 10px!important;margin:0!important;border-radius:999px!important;background:#FFFFFF!important;color:#6B6F76!important;box-shadow:inset 0 0 0 1.5px #D9DCE1!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important}
 .ai-sheet .ai-v.up{background:#FFE58A!important;color:#7A4F00!important;box-shadow:inset 0 0 0 1.5px #F5B400!important}
 .ai-sheet .ai-card{background:var(--ai-card);border-radius:16px;padding:14px 16px;margin:12px 0 0}
 /* 화면 칸 — 모든 앱·게임 같게(12/21) */
@@ -175,8 +176,8 @@ body:has(#ov[hidden]) #ver{display:none!important}
 
 
 
-<script src="config.js?v=1.0.11"></script>
-<script src="app-info.js?v=1.0.11"></script>
-<script src="game.js?v=1.0.11"></script>
+<script src="config.js?v=1.0.12"></script>
+<script src="app-info.js?v=1.0.12"></script>
+<script src="game.js?v=1.0.12"></script>
 </body>
 </html>
