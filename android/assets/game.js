@@ -60,8 +60,8 @@ function moreHint(){const el=$('albs');if(!el)return;
  requestAnimationFrame(f);if(!el.dataset.mh){el.dataset.mh='1';el.addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}}
 $('albs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)play(+b.dataset.p);else if(b.dataset.v)album(+b.dataset.v);else if(b.dataset.r)again(+b.dataset.r)}
 // 다시 하기: 스티커 다 모으면 → 반짝이로 다시 모으기, 반짝이도 다 모으면 → 수첩 비우고 처음부터(금박 표지는 남음)
-function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{text:'아니요'}),ok=E('button',{cls:'y',text:'다시 하기'});
- $('winBox').replaceChildren(E('h2',{text:a.name}),E('p',{text:r2?'수첩을 비우고 처음부터 다시 모을까요? 금박 표지는 남아요':'반짝이 스티커로 다시 모을까요? 모은 스티커는 그대로예요'}),E('div',{cls:'bt'},no,ok));
+function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{cls:r2?'y':'',text:'돌아가기'}),ok=E('button',{cls:r2?'bad':'y',text:'다시 하기'});
+ $('winBox').replaceChildren(E('h2',{text:a.name}),E('p',{text:r2?'수첩을 비우고 처음부터 다시 모을까요? 금박 표지는 남아요':'반짝이 스티커로 다시 모을까요? 모은 스티커는 그대로예요'}),E('div',{cls:'bt'},...(r2?[ok,no]:[no,ok])));
  $('win').classList.add('on');no.onclick=()=>$('win').classList.remove('on');
  ok.onclick=()=>{$('win').classList.remove('on');S.gd[a.id]=1;if(r2){S[a.id]={};delete S.rd[a.id]}else S.rd[a.id]=2;save();home()}};
 
