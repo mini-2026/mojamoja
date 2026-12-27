@@ -37,6 +37,9 @@ button.bad{color:#c0392b}
 /* 버전 표시 — 모든 앱·게임 공통(크기·모양·색 같게, 12/13). 12/27부터 바탕 없이 글자만, 앞 두 자리만. 평소: 회색(어두운 화면 흰색) / 업데이트 필요: 노란 굵은 글씨 */
 #ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#4A515C!important;box-shadow:none!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1!important}
 #ver.new{color:#A86400!important;-webkit-text-stroke:.5px #A86400;font-weight:900!important}
+/* 게임 중에는 버전 표시를 숨기고 그 자리까지 글자 조각에 써요 */
+body:has(#game.on) #ver{display:none!important}
+#game.scr{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 #ver::after{content:"";position:absolute;inset:0 -8px -8px}/* 위로는 넓히지 않아요: 바로 위 글자 조각·수첩을 누르는 데 방해되지 않게 */
 body:has(#ov[hidden]) #ver{display:none!important}
 /* 정보 창 — 모든 앱·게임 같은 카드 묶음(12/13). 아래 앱 CSS를 덮어써요 */
