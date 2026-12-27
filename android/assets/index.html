@@ -17,7 +17,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:3px solid var(--br);border-radius:14px;background:var(--card);padding:8px 14px;cursor:pointer;min-height:44px}
 button.y{background:var(--y)}
-.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(56px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
 .scr.on{display:flex}
 body[data-bg=food]{background:#ffe9ea url(img/bg_food.webp) 50% 100%/cover no-repeat}
 body[data-bg=animal]{background:#fff7da url(img/bg_animal.webp) 50% 100%/cover no-repeat}
@@ -37,7 +37,7 @@ button.bad{color:#c0392b}
 /* 버전 표시 — 모든 앱·게임 공통(크기·모양·색 같게, 12/13). 12/27부터 바탕 없이 글자만, 앞 두 자리만. 평소: 회색(어두운 화면 흰색) / 업데이트 필요: 노란 굵은 글씨 */
 #ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#4A515C!important;box-shadow:none!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1!important}
 #ver.new{color:#A86400!important;-webkit-text-stroke:.5px #A86400;font-weight:900!important}
-#ver::after{content:"";position:absolute;inset:-11px -8px}
+#ver::after{content:"";position:absolute;inset:0 -8px -8px}/* 위로는 넓히지 않아요: 바로 위 글자 조각·수첩을 누르는 데 방해되지 않게 */
 body:has(#ov[hidden]) #ver{display:none!important}
 /* 정보 창 — 모든 앱·게임 같은 카드 묶음(12/13). 아래 앱 CSS를 덮어써요 */
 .ai-sheet{--ai-bg:#F4F5F7;--ai-card:#FFFFFF;--ai-ink:#1C2128;--ai-ink2:#5B6472;--ai-line:#E4E7EB;--ai-btn:#EEF0F3}
