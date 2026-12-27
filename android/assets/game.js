@@ -186,8 +186,8 @@ window.onBackKey=()=>{
 };
 // 기록 백업: 파일 하나로 저장하고 불러와요. 불러온 값은 다시 켤 때 위의 저장값 검사를 그대로 거쳐요
 const BKMAX=262144,BKK='jamo_st_v1';
-function bkAsk(h,p,btn,cb){const no=E('button',{text:btn?'아니요':'닫기'}),yes=btn?E('button',{cls:'y',text:btn}):null;
- $('winBox').replaceChildren(E('h2',{text:h}),E('p',{text:p}),E('div',{cls:'bt'},no,yes));
+function bkAsk(h,p,btn,cb){const no=E('button',{cls:'y',text:btn?'돌아가기':'닫기'}),yes=btn?E('button',{cls:'bad',text:btn}):null;
+ $('winBox').replaceChildren(E('h2',{text:h}),E('p',{text:p}),E('div',{cls:'bt'},yes,no));
  $('win').classList.add('on');no.onclick=()=>$('win').classList.remove('on');
  if(yes)yes.onclick=()=>{$('win').classList.remove('on');cb()};}
 function bkMake(){save();return JSON.stringify({app:'mojamoja',v:1,at:new Date().toISOString().slice(0,10),d:{[BKK]:localStorage.getItem(BKK)||'{}'}})}
