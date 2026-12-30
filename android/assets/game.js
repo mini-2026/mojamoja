@@ -42,7 +42,7 @@ const locked=i=>false;
 const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);document.body.dataset.bg=id==='game'?ALB[cur.i].id:''};
 
 function home(){
- if(cur){clearTimeout(cur.t);cur=null}
+ if(cur){clearTimeout(cur.t);cur=null;hush()}
  const sp=document.getElementById('spin');if(sp){sp.remove();const pv=document.getElementById('pic');if(pv)pv.style.visibility=''}
  const wb=document.getElementById('win');if(wb)wb.classList.remove('on');
  $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),G=gold(a),r2=rd(a)===2,pn=picN(a),R=pn>0,T=a.items.length;
@@ -67,7 +67,7 @@ function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{cls:r2?'y':'',text:
 
 function album(i){const a=ALB[i],g=got(a);
  $('aTitle').textContent=a.name;$('aSub').textContent=`${rd(a)===2?'반짝이 ':''}${cnt(a)} / ${a.items.length}`+(rd(a)===2?(full(a)?' · 반짝이 수첩 완성!':' · 반짝이 모으는 중'):full(a)?' · 금박 수첩 완성!':'');
- $('aGrid').replaceChildren(...a.items.map(([w],k)=>(g[w]||0)>=rd(a)?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
+ $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
  show('album');
 }
 $('aBack').onclick=home;
@@ -87,35 +87,53 @@ function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,
  cur={i,a,w,k,syl,left:syl.reduce((s,x)=>s+x.parts.length,0)};
  $('gTitle').textContent=`${a.name} ${cnt(a)}/${a.items.length}`;
  $('pic').replaceChildren(pic(a,k));voiceBtn();
- const L=syl.length;$('word').style.setProperty('--s',(L<=3?52:L===4?44:L===5?38:L===6?32:26)+'px');$('pic').style.fontSize=L>4?'clamp(90px,34vh - 128px,120px)':'';
+ const L=syl.length;$('pic').style.fontSize=L>4?'clamp(90px,34vh - 128px,120px)':'';
  $('word').replaceChildren(...syl.map((s,n)=>E('div',{cls:'syl','data-k':n},...s.parts.map((p,j)=>E('div',{cls:'slot'+(j===2?' jong':''),'data-j':p})))));
  const parts=syl.flatMap(s=>s.parts),used=new Set(parts),pool=DIS.filter(x=>!used.has(x)),mix=a=>a.sort(()=>Math.random()-.5);
  const like=mix([...new Set(parts.flatMap(x=>[...(SIM[x]||'')]))].filter(x=>!used.has(x))),more=Math.max(2,Math.min(d+3,7,20-parts.length)); // 긴 단어는 조각이 너무 많아지지 않게
  for(const x of [...like,...mix(pool.filter(x=>!like.includes(x)))].slice(0,more))parts.push(x);
- parts.sort(()=>Math.random()-.5);
+ parts.sort(()=>Math.random()-.5);cur.n=parts.length;
  show('game');
  const P=$('pool');P.replaceChildren();
- requestAnimationFrame(()=>{const W=P.clientWidth,H=Math.max(P.clientHeight,100),n=parts.length;
-  // 글자칸이 화면 폭을 넘으면 한 줄에 들어가게 줄여요 (세 글자 낱말이 두 줄로 쪼개지던 문제)
-  {const WD=$('word'),ww=WD.clientWidth||W,base=L<=3?52:L===4?44:L===5?38:L===6?32:26,fit=Math.floor((ww-21*L-6*(L-1))/(2*L));
-   WD.style.setProperty('--s',(fit<base&&fit>=30?fit:base)+'px')}
-  // 글자 조각이 많거나 화면이 작으면 조각 크기를 줄여서 겹치지 않게
-  let T=56,cols,rows;for(;;T-=4){cols=Math.max(3,Math.floor(W/(T+18)));rows=Math.ceil(n/cols);if(rows*(T+6)<=H&&cols*(T+6)<=W||T<=36){if(rows*(T+6)>H){cols=Math.max(cols,Math.ceil(n/Math.max(1,Math.floor(H/(T+6)))))}rows=Math.ceil(n/cols);break}}
-  const cw=W/cols,ch=H/rows;
-  const cells=[...Array(cols*rows).keys()].sort(()=>Math.random()-.5);
-  parts.forEach((p,k)=>{const c=cells[k],t=document.createElement('div');t.className='tile';t.textContent=p;t.dataset.j=p;if(T<56)t.style.cssText=`width:${T}px;height:${T}px;font-size:${Math.round(T*.57)}px`;
-   const x=(c%cols)*cw+(cw-T)/2+(Math.random()-.5)*Math.max(0,cw-T-6),y=Math.floor(c/cols)*ch+(ch-T)/2+(Math.random()-.5)*Math.max(0,ch-T-6);
-   t.hx=Math.round(Math.max(0,Math.min(W-T,x)));t.hy=Math.round(Math.max(0,Math.min(H-T,y)));t.style.left=t.hx+'px';t.style.top=t.hy+'px';
-   drag(t);P.appendChild(t)})});
+ const c=cur;requestAnimationFrame(()=>{if(cur!==c)return; // 그 사이 다른 판이 열렸으면 그만
+  for(const p of parts){const t=E('div',{cls:'tile','data-j':p,text:p});drag(t);P.appendChild(t)}
+  lay()});
 }
+// 조각 n개가 W×H 안에 겹치지 않고 들어가는 가장 큰 크기 (못 들어가면 0)
+const fitT=(n,W,H)=>{for(let T=56;T>=26;T-=2)if(Math.floor(W/(T+6))*Math.floor(H/(T+6))>=n)return T;return 0};
+// 글자칸과 조각의 크기·자리를 화면에 맞춰요. 남은 조각만 옮기고 맞춘 칸은 그대로 둬요
+let layW=0;
+function lay(){const P=$('pool'),WD=$('word'),ts=[...P.querySelectorAll('.tile')],L=cur.syl.length,n=ts.length;
+ const g=$('game'),W=P.clientWidth,all=g.getBoundingClientRect().bottom-parseFloat(getComputedStyle(g).paddingBottom)-WD.getBoundingClientRect().top-18;let best=null;layW=W;if(!n||!W)return;
+ // 글자를 1~3줄로 고르게 나눠 보고, 글자칸과 조각이 가장 큰 것을 골라요 (세 글자까지는 늘 한 줄)
+ for(let r=1;r<=(L<4?1:3);r++){const c=Math.ceil(L/r);if(Math.ceil(L/c)!==r)continue;
+  for(let s=Math.min(L<4?52:44,Math.floor((W-21*c-6*(c-1))/(2*c)));s>=20;s-=2){
+   const h=r*Math.ceil(Math.max(s*2.3+18,s*2+21))+6*(r-1),T=fitT(cur.n,W,all-h);if(!T)continue;
+   const v=Math.min(T,48)*1.4+s-(r>1&&L%c===1?14:0); // 한 글자만 떨어지는 줄은 피해요
+   if(!best||v>best.v)best={v,s,c}}}
+ if(!best)best={s:20,c:L}; // 아주 작은 화면
+ {WD.style.setProperty('--s',best.s+'px');WD.style.maxWidth=best.c*(best.s*2+21)+6*(best.c-1)+1+'px'}
+ const H=Math.max(P.clientHeight,40),T=fitT(cur.n,W,H)||26,m=cur.n; // 조각이 줄어도 크기는 그대로
+ const cols=Math.min(Math.floor(W/(T+6)),Math.max(3,Math.floor(W/(T+18)),Math.ceil(m/Math.max(1,Math.floor(H/(T+6)))))),rows=Math.ceil(m/cols),cw=W/cols,ch=H/rows;
+ const cells=[...Array(cols*rows).keys()].sort(()=>Math.random()-.5);
+ ts.forEach((t,k)=>{const c=cells[k];t.style.cssText=T<56?`width:${T}px;height:${T}px;font-size:${Math.round(T*.57)}px`:'';
+  const x=(c%cols)*cw+(cw-T)/2+(Math.random()-.5)*Math.max(0,cw-T-6),y=Math.floor(c/cols)*ch+(ch-T)/2+(Math.random()-.5)*Math.max(0,ch-T-6);
+  t.hx=Math.round(Math.max(0,Math.min(W-T,x)));t.hy=Math.round(Math.max(0,Math.min(H-T,y)));t.style.left=t.hx+'px';t.style.top=t.hy+'px'});
+}
+// 화면을 돌리거나 크기가 바뀌어 조각이 밖으로 나가면 다시 놓아요 (끄는 중이면 손을 뗀 뒤에)
+function relay(){if(!cur||cur.done||!$('game').classList.contains('on')||document.querySelector('.tile.drag'))return;
+ const P=$('pool');if(P.clientWidth!==layW||[...P.querySelectorAll('.tile')].some(t=>t.hy+t.offsetHeight>P.clientHeight))lay()}
+addEventListener('resize',()=>requestAnimationFrame(relay));
 function drag(t){let sx,sy,ox,oy;
  t.onpointerdown=e=>{t.setPointerCapture(e.pointerId);t.classList.add('drag');sx=e.clientX;sy=e.clientY;ox=t.offsetLeft;oy=t.offsetTop};
  t.onpointermove=e=>{if(!t.classList.contains('drag'))return;t.style.left=ox+e.clientX-sx+'px';t.style.top=oy+e.clientY-sy+'px'};
  t.onpointerup=t.onpointercancel=e=>{if(!t.classList.contains('drag'))return;t.classList.remove('drag');
+  if(!cur||!$('game').classList.contains('on'))return; // 끌던 중에 나갔으면 그만
   const r=t.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const s=[...document.querySelectorAll('#word .slot:not(.f)')].find(s=>{const q=s.getBoundingClientRect();return cx>q.left-10&&cx<q.right+10&&cy>q.top-10&&cy<q.bottom+10});
   if(s&&s.dataset.j===t.dataset.j){s.textContent=t.dataset.j;s.classList.add('f');t.remove();fill(s)}
-  else{t.style.left=t.hx+'px';t.style.top=t.hy+'px'}};
+  else{t.style.left=t.hx+'px';t.style.top=t.hy+'px'}
+  relay()};
 }
 function fill(s){const b=s.parentElement;
  if(!b.querySelector('.slot:not(.f)')){b.classList.add('done');b.textContent=cur.syl[+b.dataset.k].ch}
@@ -124,7 +142,9 @@ function fill(s){const b=s.parentElement;
 // 글자를 다 맞춘 순간 바로 저장해요 (연출 중에 나가도 스티커가 남아요)
 function award(){const c=cur;if(!c||c.done)return;const a=c.a,g=got(a),wasFull=full(a);
  c.r2=rd(a)===2;g[c.w]=c.r2?2:1;c.nowFull=!wasFull&&full(a);if(c.nowFull&&!c.r2)S.gd[a.id]=1;c.done=1;save();}
-function speak(w){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+// 앱에서는 휴대폰의 읽어 주기(Bridge.speak)로, 웹에서는 브라우저 음성으로 읽어요
+const hush=()=>{try{const B=window.Bridge;if(B&&B.stopSpeak)B.stopSpeak();if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}};
+function speak(w){try{if(!S.voice)return;const B=window.Bridge;if(B&&B.speak)return B.speak(w);if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
 const BOOM=2600; // 폭죽 시간(ms)
 // 정답 연출: 그림이 가운데로 와서 좌우로 한 바퀴 돌고 '정답!' → 스티커 창
 function spin(){const r=$('pic').getBoundingClientRect(),c=cur;
@@ -163,7 +183,7 @@ function boom(ov,mv){if(!ov.isConnected)return;const cv=E('canvas',{cls:'fx'}),x
   if(e<END)requestAnimationFrame(f)});
 }
 function spinStop(){const o=$('spin');if(!o)return false;o.remove();$('pic').style.visibility='';if(cur)clearTimeout(cur.t);return true}
-function win(){award();const {a,w,k,i}=cur,r2=cur.r2,nowFull=cur.nowFull;speak(w);
+function win(){award();const {a,w,k,i}=cur,r2=cur.r2,nowFull=cur.nowFull;$('gTitle').textContent=`${a.name} ${cnt(a)}/${a.items.length}`;speak(w);
  const wA=E('button',{text:'수첩 보기'}),wN=E('button',{cls:'y',text:full(a)?'처음으로':'다음'});
  $('winBox').replaceChildren(E('div',{cls:'big'},pic(a,k)),E('h2',{text:w}),
   E('p',null,r2?'반짝이 스티커로 바뀌었어요!':'새 스티커를 붙였어요!',nowFull&&E('br'),nowFull&&E('b',{text:r2?`반짝이 ${a.name} 완성!`:`${a.name} 완성! 금박 표지가 생겼어요`})),
@@ -172,8 +192,8 @@ function win(){award();const {a,w,k,i}=cur,r2=cur.r2,nowFull=cur.nowFull;speak(w
  wN.onclick=()=>{$('win').classList.remove('on');full(a)?home():play(i)};
  wA.onclick=()=>{$('win').classList.remove('on');album(i)};
 }
-function voiceBtn(){$('gVoice').textContent=S.voice?'🔊':'🔇'}
-$('gVoice').onclick=()=>{S.voice=!S.voice;save();voiceBtn()};
+function voiceBtn(){$('gVoice').textContent=S.voice?'🔊':'🔇';$('gVoice').setAttribute('aria-pressed',S.voice)}
+$('gVoice').onclick=()=>{S.voice=!S.voice;if(!S.voice)hush();save();voiceBtn()};
 $('gBack').onclick=home;
 
 // 뒤로 가기: 정보 창 → 스티커 창 → 앞 화면 → 처음 화면이면 앱 닫기
@@ -190,13 +210,13 @@ function bkAsk(h,p,btn,cb){const no=E('button',{cls:'y',text:btn?'돌아가기':
  $('winBox').replaceChildren(E('h2',{text:h}),E('p',{text:p}),E('div',{cls:'bt'},yes,no));
  $('win').classList.add('on');no.onclick=()=>$('win').classList.remove('on');
  if(yes)yes.onclick=()=>{$('win').classList.remove('on');cb()};}
-function bkMake(){save();return JSON.stringify({app:'mojamoja',v:1,at:new Date().toISOString().slice(0,10),d:{[BKK]:localStorage.getItem(BKK)||'{}'}})}
+function bkMake(){save();/* 저장 공간이 가득 차도 지금 기록이 들어가게 화면의 값을 담아요 */return JSON.stringify({app:'mojamoja',v:1,at:new Date().toISOString().slice(0,10),d:{[BKK]:JSON.stringify(S)}})}
 function bkRead(t){if(typeof t!=='string'||!t||t.length>BKMAX)return null;let o,m;
  try{o=JSON.parse(t)}catch(e){return null}
  if(!o||typeof o!=='object'||o.app!=='mojamoja'||o.v!==1||!o.d||typeof o.d!=='object'||typeof o.d[BKK]!=='string'||o.d[BKK].length>BKMAX)return null;
  try{m=JSON.parse(o.d[BKK])}catch(e){return null}
  if(!m||typeof m!=='object'||Array.isArray(m))return null;
- let n=0;for(const a of ALB){const g=m[a.id];if(g&&typeof g==='object'&&!Array.isArray(g))for(const [w] of a.items)if(Object.prototype.hasOwnProperty.call(g,w))n++}
+ let n=0;for(const a of ALB){const g=m[a.id];if(g&&typeof g==='object'&&!Array.isArray(g))for(const [w] of a.items)if(Object.prototype.hasOwnProperty.call(g,w)&&(g[w]===1||g[w]===2))n++}
  return{t:o.d[BKK],at:/^\d{4}-\d\d-\d\d$/.test(o.at||'')?o.at:'',n}}
 function bkText(t){const r=bkRead(t);
  if(!r)return bkAsk('불러올 수 없는 파일이에요','모자모자에서 저장한 백업 파일을 골라 주세요. 지금 기록은 그대로예요');
@@ -217,7 +237,7 @@ if(window.APP_INFO)APP_INFO.backup={
    const r=new FileReader();r.onload=()=>bkText(String(r.result));r.onerror=()=>bkText('');r.readAsText(f)};
   i.click()}};
 
-window.onAppPause=()=>{save();try{speechSynthesis.cancel()}catch(e){}};
+window.onAppPause=()=>{save();hush()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')window.onBackKey()});
 home();
 if(window.AppInfo)AppInfo.init();

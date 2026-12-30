@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -40,6 +41,8 @@ public class MainActivity extends Activity {
     static final String REPO = "mini-2026/mojamoja";
     static final int REQ_SAVE = 11, REQ_OPEN = 12, BAK_MAX = 900000;
     WebView web;
+    TextToSpeech tts;   // 단어 읽어 주기 (웹 화면의 음성은 안드로이드 앱 안에서 안 나와요)
+    boolean ttsOk;
     String bak;   // '파일 저장' 창에서 자리를 고를 때까지 들고 있는 백업 내용
 
     @Override protected void onCreate(Bundle b) {
@@ -60,7 +63,18 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Bridge");
         web.loadUrl("https://" + HOST + "/index.html");
         hideBars();
+        try { tts = new TextToSpeech(this, st -> runOnUiThread(() -> {
+            try { ttsOk = st == TextToSpeech.SUCCESS && tts != null && tts.setLanguage(Locale.KOREA) >= TextToSpeech.LANG_AVAILABLE; if (ttsOk) tts.setSpeechRate(.8f); }
+            catch (Exception e) { ttsOk = false; }
+        })); } catch (Exception e) { tts = null; }
     }
+
+    /** 휴대폰의 읽어 주기로 단어 하나를 읽어요. 한국어 음성이 없으면 조용히 넘어가요. */
+    void say(String t) {
+        if (!ttsOk || tts == null || t == null || t.isEmpty() || t.length() > 20) return;
+        try { tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w"); } catch (Exception ignored) { }
+    }
+    void hush() { if (tts != null) try { tts.stop(); } catch (Exception ignored) { } }
 
     void hideBars() {
         if (Build.VERSION.SDK_INT >= 30) {
@@ -76,9 +90,9 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); web.evaluateJavascript("window.onAppPause&&window.onAppPause()", null); }
+    @Override protected void onPause() { super.onPause(); hush(); web.onPause(); web.evaluateJavascript("window.onAppPause&&window.onAppPause()", null); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.removeJavascriptInterface("Bridge"); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { ttsOk = false; if (tts != null) { tts.shutdown(); tts = null; } web.removeJavascriptInterface("Bridge"); web.destroy(); super.onDestroy(); }
 
     void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
 
@@ -190,6 +204,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openUrl(String url) { runOnUiThread(() -> openExternal(url)); }
         @JavascriptInterface public void updateInBrowser() { runOnUiThread(() -> openExternal("https://github.com/" + REPO + "/releases/latest/download/mojamoja.apk")); }
         @JavascriptInterface public void saveBackup(String text) { runOnUiThread(() -> MainActivity.this.saveBackup(text)); }
+        @JavascriptInterface public void speak(String t) { runOnUiThread(() -> say(t)); }
+        @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> hush()); }
         @JavascriptInterface public void pickBackup() { runOnUiThread(() -> MainActivity.this.pickBackup()); }
     }
 }
