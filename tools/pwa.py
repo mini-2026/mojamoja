@@ -74,7 +74,14 @@ def add(out, about):
     own_sw = any('serviceWorker.register' in open(os.path.join(r, f), encoding='utf-8', errors='ignore').read()
                  for r, _, fs in os.walk(app) for f in fs if f.endswith(('.js', '.html')) and not f.startswith('pwa'))
     if not own_sw:
-        shutil.copy(os.path.join(os.path.dirname(__file__), 'pwa-sw.js'), os.path.join(app, 'pwa-sw.js'))
+        sw = open(os.path.join(os.path.dirname(__file__), 'pwa-sw.js'), encoding='utf-8').read()
+        ver = (re.search(r'<meta name="app-version" content="([0-9.]*)"', s) or [0, ''])[1]
+        names = sorted(os.path.relpath(os.path.join(r, f), app).replace(os.sep, '/') for r, _, fs in os.walk(app) for f in fs)
+        names = ['pwa.js'] + [n for n in names if n not in ('index.html', 'pwa-sw.js', 'pwa.js')]
+        tag = {n: n + '?v=' + ver for n in names if 'src="%s?v=' % n in s}   # index.html이 부르는 주소와 똑같이
+        assert sw.count('/*__FILES__*/') == 1 and sw.count('__VER__') == 1
+        sw = sw.replace('/*__FILES__*/', ', '.join(json.dumps(tag.get(n, n)) for n in names)).replace('__VER__', ver)
+        open(os.path.join(app, 'pwa-sw.js'), 'w', encoding='utf-8').write(sw)
     js = open(os.path.join(os.path.dirname(__file__), 'pwa.js'), encoding='utf-8').read()
     js = js.replace('__SW__', '' if own_sw else 'pwa-sw.js').replace('__NAME__', json.dumps(name, ensure_ascii=False)[1:-1])
     open(os.path.join(app, 'pwa.js'), 'w', encoding='utf-8').write(js)
