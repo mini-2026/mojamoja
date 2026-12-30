@@ -42,15 +42,15 @@ const locked=i=>false;
 const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);document.body.dataset.bg=id==='game'?ALB[cur.i].id:''};
 
 function home(){
- if(cur){clearTimeout(cur.t);cur=null;hush()}
+ if(cur){clearTimeout(cur.t);cur=null;hush();undemo()}
  const sp=document.getElementById('spin');if(sp){sp.remove();const pv=document.getElementById('pic');if(pv)pv.style.visibility=''}
  const wb=document.getElementById('win');if(wb)wb.classList.remove('on');
  $('albs').replaceChildren(...ALB.map((a,i)=>{const n=cnt(a),L=locked(i),F=full(a),G=gold(a),r2=rd(a)===2,pn=picN(a),R=pn>0,T=a.items.length;
-  return E('div',{cls:'alb'+(G?' gold':'')+(L?' lock':'')},E('div',{cls:'cv'},L?'🔒':E('img',{src:`img/cover_${a.id}.webp`,alt:''})),
+  return E('div',{cls:'alb'+(G?' gold':'')+(L?' lock':'')},E('button',{cls:'cv',[F?'data-v':'data-p']:i,'aria-label':a.name+(F?' 보기':' 놀기')},E('img',{src:`img/cover_${a.id}.webp`,alt:''})),
    E('div',{style:'flex:1'},E('div',{cls:'nm'},a.name,G&&E('span',{cls:'badge',text:'완성'})),
     E('div',{cls:'pg'},E('i',{style:`width:${n/T*100}%`})),
     !R?E('small',{text:'그림 준비 중이에요'}):pn<T&&E('small',{text:`그림 ${pn}/${T}장 준비됨`}),
-    R&&E('div',{cls:'bt'},F?E('button',{cls:'y','data-r':i,text:'다시 하기'}):E('button',{cls:'y','data-p':i,text:'놀기'}),E('button',{'data-v':i,text:`${r2?'반짝이':'수첩 보기'} ${n}/${T}`}))))}));
+    R&&E('div',{cls:'bt'},F?E('button',{cls:'y','data-r':i,text:'다시 하기'}):E('button',{cls:'y go','data-p':i,text:'놀기'}),E('button',{'data-v':i,text:`${r2?'반짝이':'수첩 보기'} ${n}/${T}`}))))}));
  show('home');
  moreHint();
 }
@@ -65,30 +65,35 @@ function again(i){const a=ALB[i],r2=rd(a)===2,no=E('button',{cls:r2?'y':'',text:
  $('win').classList.add('on');no.onclick=()=>$('win').classList.remove('on');
  ok.onclick=()=>{$('win').classList.remove('on');S.gd[a.id]=1;if(r2){S[a.id]={};delete S.rd[a.id]}else S.rd[a.id]=2;save();home()}};
 
-function album(i){const a=ALB[i],g=got(a);
+function album(i){albI=i;const a=ALB[i],g=got(a);
  $('aTitle').textContent=a.name;$('aSub').textContent=`${rd(a)===2?'반짝이 ':''}${cnt(a)} / ${a.items.length}`+(rd(a)===2?(full(a)?' · 반짝이 수첩 완성!':' · 반짝이 모으는 중'):full(a)?' · 금박 수첩 완성!':'');
- $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('div',{cls:'st'+(g[w]===2?' sh':'')},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
+ $('aGrid').replaceChildren(...a.items.map(([w],k)=>g[w]?E('button',{cls:'st'+(g[w]===2?' sh':''),'data-k':k},E('b',null,pic(a,k)),E('span',{text:w})):E('div',{cls:'st no',role:'img','aria-label':'아직 못 모은 스티커'},E('b',null,pic(a,k)),E('span',{text:'?'}))));
  show('album');
 }
 $('aBack').onclick=home;
+// 모은 스티커를 누르면 크게 보여 주고 이름을 읽어 줘요
+let albI=0;
+$('aGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=ALB[albI],k=+b.dataset.k,w=a.items[k][0],x=E('button',{cls:'y',text:'닫기'});
+ $('winBox').replaceChildren(E('div',{cls:'big'},pic(a,k)),E('h2',{text:w}),E('div',{cls:'bt',style:'margin-top:12px'},x));
+ $('win').classList.add('on');speak(w);x.onclick=()=>{$('win').classList.remove('on');hush()}};
 
 // 게임
 let cur=null;
-function pick(a){const g=got(a),r=rd(a),n=cnt(a),max=1+Math.floor(n/12),u=a.items.map((x,k)=>[...x,k]).filter(x=>has(a,x[2])&&(g[x[0]]||0)<r);
+function pick(a,not){const g=got(a),r=rd(a),n=cnt(a),max=1+Math.floor(n/12),u=a.items.map((x,k)=>[...x,k]).filter(x=>has(a,x[2])&&(g[x[0]]||0)<r&&x[0]!==not);
  if(!u.length)return null; // 이번 판에서 다 모음 → 다시 하기 전까지 안 나옴
  let c=u.filter(([w])=>diff(w)<=max);
- if(!c.length){const m=Math.min(...u.map(([w])=>diff(w)));c=u.filter(([w])=>diff(w)===m);
+ if(!c.length){c=u;
   /* 공룡 수첩처럼 쉬운 낱말이 아예 없는 수첩: 짧은 낱말부터 나오게 하고, 모을수록 긴 낱말이 열린다 */
-  const lim=3+Math.floor(n/6),sh=c.filter(([w])=>w.length<=lim);
-  if(sh.length)c=sh;else{const mn=Math.min(...c.map(([w])=>w.length));c=c.filter(([w])=>w.length===mn)}}
+  let lim=3+Math.floor(n/6),sh=[];for(;sh.length<Math.min(4,c.length);lim++)sh=c.filter(([w])=>w.length<=lim); // 늘 같은 낱말만 나오지 않게 네 개 넘게 두고 뽑아요
+  c=sh}
  return c[Math.floor(Math.random()*c.length)];
 }
-function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,syl=dec(w),d=diff(w);
- cur={i,a,w,k,syl,left:syl.reduce((s,x)=>s+x.parts.length,0)};
+function play(i,not){const a=ALB[i],pk=pick(a,not);if(!pk)return home();const [w,,k]=pk,syl=dec(w),d=diff(w);
+ cur={i,a,w,k,syl,miss:0,left:syl.reduce((s,x)=>s+x.parts.length,0)};$('gSkip').hidden=true;
  $('gTitle').textContent=`${a.name} ${cnt(a)}/${a.items.length}`;
  $('pic').replaceChildren(pic(a,k));voiceBtn();
  const L=syl.length;$('pic').style.fontSize=L>4?'clamp(90px,34vh - 128px,120px)':'';
- $('word').replaceChildren(...syl.map((s,n)=>E('div',{cls:'syl','data-k':n},...s.parts.map((p,j)=>E('div',{cls:'slot'+(j===2?' jong':''),'data-j':p})))));
+ $('word').replaceChildren(...syl.map((s,n)=>E('div',{cls:'syl'+('ㅗㅛㅜㅠㅡ'.includes(s.parts[1])?s.parts[2]?' v v3':' v':''),'data-k':n},...s.parts.map((p,j)=>E('div',{cls:'slot'+(j===2?' jong':''),'data-j':p})))));
  const parts=syl.flatMap(s=>s.parts),used=new Set(parts),pool=DIS.filter(x=>!used.has(x)),mix=a=>a.sort(()=>Math.random()-.5);
  const like=mix([...new Set(parts.flatMap(x=>[...(SIM[x]||'')]))].filter(x=>!used.has(x))),more=Math.max(2,Math.min(d+3,7,20-parts.length)); // 긴 단어는 조각이 너무 많아지지 않게
  for(const x of [...like,...mix(pool.filter(x=>!like.includes(x)))].slice(0,more))parts.push(x);
@@ -97,23 +102,23 @@ function play(i){const a=ALB[i],pk=pick(a);if(!pk)return home();const [w,,k]=pk,
  const P=$('pool');P.replaceChildren();
  const c=cur;requestAnimationFrame(()=>{if(cur!==c)return; // 그 사이 다른 판이 열렸으면 그만
   for(const p of parts){const t=E('div',{cls:'tile','data-j':p,text:p});drag(t);P.appendChild(t)}
-  lay()});
+  lay();demo()});
 }
 // 조각 n개가 W×H 안에 겹치지 않고 들어가는 가장 큰 크기 (못 들어가면 0)
-const fitT=(n,W,H)=>{for(let T=56;T>=26;T-=2)if(Math.floor(W/(T+6))*Math.floor(H/(T+6))>=n)return T;return 0};
+const fitT=(n,W,H)=>{for(let T=56;T>=24;T-=2)if(Math.floor(W/(T+6))*Math.floor(H/(T+6))>=n)return T;return 0};
 // 글자칸과 조각의 크기·자리를 화면에 맞춰요. 남은 조각만 옮기고 맞춘 칸은 그대로 둬요
 let layW=0;
 function lay(){const P=$('pool'),WD=$('word'),ts=[...P.querySelectorAll('.tile')],L=cur.syl.length,n=ts.length;
  const g=$('game'),W=P.clientWidth,all=g.getBoundingClientRect().bottom-parseFloat(getComputedStyle(g).paddingBottom)-WD.getBoundingClientRect().top-18;let best=null;layW=W;if(!n||!W)return;
  // 글자를 1~3줄로 고르게 나눠 보고, 글자칸과 조각이 가장 큰 것을 골라요 (세 글자까지는 늘 한 줄)
  for(let r=1;r<=(L<4?1:3);r++){const c=Math.ceil(L/r);if(Math.ceil(L/c)!==r)continue;
-  for(let s=Math.min(L<4?52:44,Math.floor((W-21*c-6*(c-1))/(2*c)));s>=20;s-=2){
-   const h=r*Math.ceil(Math.max(s*2.3+18,s*2+21))+6*(r-1),T=fitT(cur.n,W,all-h);if(!T)continue;
-   const v=Math.min(T,48)*1.4+s-(r>1&&L%c===1?14:0); // 한 글자만 떨어지는 줄은 피해요
+  for(let s=Math.min(L<4?52:44,Math.floor((W-21*c-6*(c-1))/(2*c)));s>=14;s-=2){
+   const h=r*Math.ceil(Math.max(s*2.3+18,s*2.28+27))+6*(r-1),T=fitT(cur.n,W,all-h);if(!T)continue;
+   const v=Math.min(T,48)*1.2+Math.min(s,32)*1.5+s*.5-(r>1&&L%c===1?14:0); // 한 글자만 떨어지는 줄은 피해요
    if(!best||v>best.v)best={v,s,c}}}
- if(!best)best={s:20,c:L}; // 아주 작은 화면
+ if(!best)best={s:14,c:L}; // 아주 작은 화면
  {WD.style.setProperty('--s',best.s+'px');WD.style.maxWidth=best.c*(best.s*2+21)+6*(best.c-1)+1+'px'}
- const H=Math.max(P.clientHeight,40),T=fitT(cur.n,W,H)||26,m=cur.n; // 조각이 줄어도 크기는 그대로
+ const H=Math.max(P.clientHeight,40),T=fitT(cur.n,W,H)||24,m=cur.n; // 조각이 줄어도 크기는 그대로
  const cols=Math.min(Math.floor(W/(T+6)),Math.max(3,Math.floor(W/(T+18)),Math.ceil(m/Math.max(1,Math.floor(H/(T+6)))))),rows=Math.ceil(m/cols),cw=W/cols,ch=H/rows;
  const cells=[...Array(cols*rows).keys()].sort(()=>Math.random()-.5);
  ts.forEach((t,k)=>{const c=cells[k];t.style.cssText=T<56?`width:${T}px;height:${T}px;font-size:${Math.round(T*.57)}px`:'';
@@ -122,7 +127,7 @@ function lay(){const P=$('pool'),WD=$('word'),ts=[...P.querySelectorAll('.tile')
 }
 // 화면을 돌리거나 크기가 바뀌어 조각이 밖으로 나가면 다시 놓아요 (끄는 중이면 손을 뗀 뒤에)
 function relay(){if(!cur||cur.done||!$('game').classList.contains('on')||document.querySelector('.tile.drag'))return;
- const P=$('pool');if(P.clientWidth!==layW||[...P.querySelectorAll('.tile')].some(t=>t.hy+t.offsetHeight>P.clientHeight))lay()}
+ const P=$('pool');if(P.clientWidth!==layW||[...P.querySelectorAll('.tile')].some(t=>t.hy+t.offsetHeight>P.clientHeight)){lay();demo()}}
 addEventListener('resize',()=>requestAnimationFrame(relay));
 function drag(t){let sx,sy,ox,oy;
  t.onpointerdown=e=>{t.setPointerCapture(e.pointerId);t.classList.add('drag');sx=e.clientX;sy=e.clientY;ox=t.offsetLeft;oy=t.offsetTop};
@@ -130,11 +135,27 @@ function drag(t){let sx,sy,ox,oy;
  t.onpointerup=t.onpointercancel=e=>{if(!t.classList.contains('drag'))return;t.classList.remove('drag');
   if(!cur||!$('game').classList.contains('on'))return; // 끌던 중에 나갔으면 그만
   const r=t.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  const s=[...document.querySelectorAll('#word .slot:not(.f)')].find(s=>{const q=s.getBoundingClientRect();return cx>q.left-10&&cx<q.right+10&&cy>q.top-10&&cy<q.bottom+10});
-  if(s&&s.dataset.j===t.dataset.j){s.textContent=t.dataset.j;s.classList.add('f');t.remove();fill(s)}
-  else{t.style.left=t.hx+'px';t.style.top=t.hy+'px'}
+  // 맞는 글자 상자 안이면 칸에서 조금 빗나가도 받아 줘요 (같은 글자 칸이 여러 개면 가까운 쪽)
+  const inn=(q,m)=>cx>q.left-m&&cx<q.right+m&&cy>q.top-m&&cy<q.bottom+m,far=s=>{const q=s.getBoundingClientRect();return Math.hypot(cx-q.left-q.width/2,cy-q.top-q.height/2)};
+  const s=[...document.querySelectorAll('#word .slot:not(.f)')].filter(s=>s.dataset.j===t.dataset.j&&(inn(s.getBoundingClientRect(),14)||inn(s.parentElement.getBoundingClientRect(),4))).sort((a,b)=>far(a)-far(b))[0];
+  if(s){s.textContent=t.dataset.j;s.classList.add('f');t.remove();fill(s)}
+  else{t.style.left=t.hx+'px';t.style.top=t.hy+'px';if(inn($('word').getBoundingClientRect(),10)&&++cur.miss%3===0)hint()}
   relay()};
 }
+// 세 번 틀리면 다음 칸의 글자를 흐리게 보여 주고 맞는 조각을 노랗게 해요. '다른 그림' 버튼도 나와요
+function hint(){const s=document.querySelector('#word .slot:not(.f)');if(!s)return;s.dataset.h=s.dataset.j;
+ const t=[...document.querySelectorAll('.tile')];if(!t.some(x=>x.classList.contains('hint')&&x.dataset.j===s.dataset.j)){const x=t.find(x=>x.dataset.j===s.dataset.j);if(x)x.classList.add('hint')}
+ $('gSkip').hidden=!pick(cur.a,cur.w)}
+$('gSkip').onclick=()=>{if(cur&&!cur.done)play(cur.i,cur.w)};
+// 스티커가 하나도 없는 첫 판에는 손가락이 조각을 끌어 넣는 모습을 보여 줘요. 화면을 만지면 사라져요
+const undemo=()=>{const d=$('demo');if(d)d.remove()};
+function demo(){undemo();if(!cur||cur.seen||ALB.some(a=>Object.keys(got(a)).length))return;
+ const s=document.querySelector('#word .slot:not(.f)'),t=s&&[...document.querySelectorAll('.tile')].find(t=>t.dataset.j===s.dataset.j);if(!t)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!t.animate){t.classList.add('hint');return}
+ const p=$('pool').getBoundingClientRect(),q=s.getBoundingClientRect(),w=t.offsetWidth,x=p.left+t.hx,y=p.top+t.hy+3,dx=q.left+q.width/2-w/2-x,dy=q.top+q.height/2-w/2-y;
+ const d=E('div',{id:'demo','aria-hidden':'true',style:`left:${x}px;top:${y}px;width:${w}px;height:${w}px;font-size:${Math.round(w*.57)}px`},t.dataset.j,E('i'));document.body.append(d);
+ d.animate([{transform:'none',opacity:0},{transform:'none',opacity:1,offset:.15},{transform:'none',opacity:1,offset:.25},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.75},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.88},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})}
+document.addEventListener('pointerdown',()=>{if($('demo')){undemo();if(cur)cur.seen=1}},true);
 function fill(s){const b=s.parentElement;
  if(!b.querySelector('.slot:not(.f)')){b.classList.add('done');b.textContent=cur.syl[+b.dataset.k].ch}
  if(--cur.left===0){award();cur.t=setTimeout(spin,350)}
@@ -156,7 +177,8 @@ function spin(){const r=$('pic').getBoundingClientRect(),c=cur;
  cd.animate([{transform:'perspective(800px) rotateY(0)'},{transform:'perspective(800px) rotateY(360deg)'}],{duration:1100,easing:'ease-in-out'});
  ok.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:1100,fill:'backwards'});
  setTimeout(()=>boom(ov,mv),1000);
- c.t=setTimeout(()=>{ov.remove();$('pic').style.visibility='';if(cur===c)win()},1000+BOOM);
+ const end=()=>{clearTimeout(c.t);ov.remove();$('pic').style.visibility='';if(cur===c)win()},t0=Date.now();
+ c.t=setTimeout(end,1000+BOOM);ov.onclick=()=>{if(Date.now()-t0>1200)end()}; // '정답!'이 나온 뒤에는 누르면 바로 넘어가요
 }
 // 폭죽: 양옆에서 색종이가 솟고, 불꽃이 차례로 올라가 동그라미·하트·별·꽃비 모양으로 퍼져요 (그림 뒤쪽, 번쩍임 없이)
 function boom(ov,mv){if(!ov.isConnected)return;const cv=E('canvas',{cls:'fx'}),x=cv.getContext('2d'),W=innerWidth,H=innerHeight,D=Math.min(2,devicePixelRatio||1),r=mv.getBoundingClientRect(),R=Math.random,END=BOOM;
@@ -200,7 +222,7 @@ $('gBack').onclick=home;
 window.onBackKey=()=>{
  if(window.AppInfo&&AppInfo.isOpen()){AppInfo.close();return true}
  if(spinStop()){home();return true}
- if($('win').classList.contains('on')){$('win').classList.remove('on');home();return true}
+ if($('win').classList.contains('on')){$('win').classList.remove('on');hush();if($('game').classList.contains('on'))home();return true}
  if(!$('home').classList.contains('on')){home();return true}
  return false;
 };

@@ -3,8 +3,17 @@
 'use strict';
 const BASE = new URL('./', self.location.href).pathname;
 const CACHE = 'pwa' + BASE;
+const FILES = [/*__FILES__*/];   // 빌드 때 pwa.py가 앱 파일 목록을 넣어요 (첫 방문 뒤 인터넷이 없어도 모두 보이게)
+const VER = '__VER__';            // 새 버전이면 이 파일이 달라져서 목록을 다시 받아요
+// 저장하면서 같은 파일의 예전 버전(?v=)은 지워요 (새 화면과 옛 스크립트가 섞이지 않게)
+const put = (c, req, res) => c.keys(req, { ignoreSearch: true })
+  .then(ks => Promise.all(ks.filter(k => k.url !== req.url).map(k => c.delete(k)))).then(() => c.put(req, res));
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(() => {})
+    .then(() => caches.open(CACHE)).then(c => Promise.all(FILES.map(f => {
+      const r = new Request(f, { cache: 'no-cache' });
+      return fetch(r).then(res => res.ok ? put(c, r, res) : 0).catch(() => {});
+    }))).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
@@ -12,9 +21,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE) || url.pathname.endsWith('pwa-sw.js')) return;
-  const saved = () => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? caches.match('./') : undefined));
+  const saved = () => caches.match(req).then(r => r || caches.match(req, { ignoreSearch: true })).then(r => r || (req.mode === 'navigate' ? caches.match('./') : undefined));
   e.respondWith(fetch(req).then(res => {
-    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); return res; }
+    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => put(c, req, copy)).catch(() => {}); return res; }
     // 사이트가 닫히거나 오류(404·500 등)면 저장해 둔 화면으로 열어요 (휴대폰 데이터를 계속 볼 수 있게)
     return saved().then(r => r || res);
   }).catch(() => saved().then(r => r || Response.error())));
