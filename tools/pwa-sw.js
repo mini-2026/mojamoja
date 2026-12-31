@@ -8,6 +8,14 @@ const VER = '__VER__';            // 새 버전이면 이 파일이 달라져서
 // 저장하면서 같은 파일의 예전 버전(?v=)은 지워요 (새 화면과 옛 스크립트가 섞이지 않게)
 const put = (c, req, res) => c.keys(req, { ignoreSearch: true })
   .then(ks => Promise.all(ks.filter(k => k.url !== req.url).map(k => c.delete(k)))).then(() => c.put(req, res));
+// 지금 앱에 없는 옛 이미지·옛 버전 파일은 저장분에서 지워요 (업데이트할수록 용량이 쌓이지 않게)
+const prune = () => caches.open(CACHE).then(c => c.keys().then(ks => {
+  if (!FILES.length) return;
+  const keep = new Set(['', 'index.html', ...FILES.map(f => f.split('?')[0])]), last = new Map();
+  const name = k => { try { return decodeURIComponent(new URL(k.url).pathname.slice(BASE.length)); } catch (e) { return ''; } };
+  ks.forEach(k => last.set(name(k), k));
+  return Promise.all(ks.filter(k => !keep.has(name(k)) || (name(k) && last.get(name(k)) !== k)).map(k => c.delete(k)));
+})).catch(() => {});
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(() => {})
     .then(() => caches.open(CACHE)).then(c => Promise.all(FILES.map(f => {
@@ -15,7 +23,7 @@ self.addEventListener('install', e => {
       return fetch(r).then(res => res.ok ? put(c, r, res) : 0).catch(() => {});
     }))).catch(() => {}).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', e => { e.waitUntil(prune().then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
