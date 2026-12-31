@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#fff8ec">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.0.15">
+<meta name="app-version" content="1.0.16">
 <title>모자모자</title>
 <link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/noto-700.woff" as="font" type="font/woff" crossorigin>
@@ -15,13 +15,16 @@
 <style>
 @font-face{font-family:NotoKR;src:url(fonts/noto-400.woff) format("woff");font-weight:400 500;font-display:block}
 @font-face{font-family:NotoKR;src:url(fonts/noto-700.woff) format("woff");font-weight:600 900;font-display:block}
+@font-face{font-family:GameSym;src:url(fonts/sym.woff) format("woff");font-weight:400 900;font-display:block}
+/* 색 이모지 글꼴을 못 쓰는 브라우저(아이폰 등)는 이 줄을 건너뛰고 폰 이모지를 써요 */
+@font-face{font-family:GameEmoji;src:url(fonts/emoji.woff) format("woff") tech(color-CBDT);font-weight:400 900;font-display:block}
 /* 게임 글꼴을 써서 어떤 폰에서도 같게 보여요. 글꼴에 없는 글자가 폰 글꼴로 나와도 칸이 안 늘어나게 줄 간격을 고정해요 */
 html{line-height:1.4}
 button,input{font-family:inherit;line-height:inherit}
 :root{color-scheme:light;--bg:#fff8ec;--ink:#4a2f17;--br:#5a3a1e;--y:#ffd34d;--card:#fff;--mute:#b9a58c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 NotoKR,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 NotoKR,GameSym,GameEmoji,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:3px solid var(--br);border-radius:14px;background:var(--card);padding:8px 14px;cursor:pointer;min-height:48px}
 button.y{background:var(--y)}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
@@ -42,7 +45,7 @@ button.bad{color:#c0392b}
 .pill{display:inline-block;border-radius:99px;padding:4px 12px;font-size:14px}
 #ver{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:15}
 /* 버전 표시 — 모든 앱·게임 공통(크기·모양·색 같게, 12/13). 12/27부터 바탕 없이 글자만, 앞 두 자리만. 평소: 회색(어두운 화면 흰색) / 업데이트 필요: 노란 굵은 글씨 */
-#ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#4A515C!important;box-shadow:none!important;font:700 12px/1 NotoKR,system-ui,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1!important}
+#ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#4A515C!important;box-shadow:none!important;font:700 12px/1 NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1!important}
 #ver.new{color:#A86400!important;-webkit-text-stroke:.5px #A86400;font-weight:900!important}
 /* 게임 중에는 버전 표시를 숨기고 그 자리까지 글자 조각에 써요 */
 body:has(#game.on) #ver{display:none!important}
@@ -51,14 +54,14 @@ body:has(#game.on) #ver{display:none!important}
 body:has(#ov[hidden]) #ver{display:none!important}
 /* 정보 창 — 모든 앱·게임 같은 카드 묶음(12/13). 아래 앱 CSS를 덮어써요 */
 .ai-sheet{--ai-bg:#F4F5F7;--ai-card:#FFFFFF;--ai-ink:#1C2128;--ai-ink2:#5B6472;--ai-line:#E4E7EB;--ai-btn:#EEF0F3}
-.ai-sheet{background:var(--ai-bg)!important;color:var(--ai-ink)!important;border:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.18)!important;font-family:NotoKR,system-ui,sans-serif!important;font-size:15px!important;line-height:1.55!important;word-break:keep-all}
-.ai-sheet .ai-h{display:flex!important;align-items:center;gap:10px;margin:6px 0 0!important;padding-right:48px;font:800 22px/1.3 NotoKR,system-ui,sans-serif!important;color:var(--ai-ink)!important}
-.ai-sheet .ai-v{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;align-items:center;height:26px;padding:0 10px!important;margin:0!important;border-radius:999px!important;background:#FFFFFF!important;color:#6B6F76!important;box-shadow:inset 0 0 0 1.5px #D9DCE1!important;font:700 12px/1 NotoKR,system-ui,sans-serif!important}
+.ai-sheet{background:var(--ai-bg)!important;color:var(--ai-ink)!important;border:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.18)!important;font-family:NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important;font-size:15px!important;line-height:1.55!important;word-break:keep-all}
+.ai-sheet .ai-h{display:flex!important;align-items:center;gap:10px;margin:6px 0 0!important;padding-right:48px;font:800 22px/1.3 NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important;color:var(--ai-ink)!important}
+.ai-sheet .ai-v{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;align-items:center;height:26px;padding:0 10px!important;margin:0!important;border-radius:999px!important;background:#FFFFFF!important;color:#6B6F76!important;box-shadow:inset 0 0 0 1.5px #D9DCE1!important;font:700 12px/1 NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important}
 .ai-sheet .ai-v.up{background:#FFE58A!important;color:#7A4F00!important;box-shadow:inset 0 0 0 1.5px #F5B400!important}
 .ai-sheet .ai-card{background:var(--ai-card);border-radius:16px;padding:14px 16px;margin:12px 0 0}
 /* 화면 칸 — 모든 앱·게임 같게(12/21) */
 .ai-sheet .vrow{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:10px}.ai-sheet .vrow>span{flex:0 0 auto;min-width:56px;font-size:14px;color:var(--ai-ink2)}.ai-sheet .vrow .vc{position:relative;flex:1 1 auto;white-space:nowrap;min-height:44px;margin:0;padding:8px 6px;border-radius:999px;border:0;background:var(--ai-btn);color:var(--ai-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.ai-sheet .vrow .vc::after{content:"";position:absolute;inset:-2px 0}.ai-sheet .vrow .vc[aria-pressed="true"]{background:#FFE58A;color:#7A4F00;box-shadow:inset 0 0 0 1.5px #F5B400}
-.ai-sheet .ai-t{display:block;margin:0 0 8px!important;padding:0!important;border:0!important;font:800 15px/1.4 NotoKR,system-ui,sans-serif!important;color:var(--ai-ink)!important;text-transform:none}
+.ai-sheet .ai-t{display:block;margin:0 0 8px!important;padding:0!important;border:0!important;font:800 15px/1.4 NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important;color:var(--ai-ink)!important;text-transform:none}
 .ai-sheet .ai-st{margin:0 0 10px!important;font-weight:700!important;font-size:15px!important;color:var(--ai-ink)!important}
 .ai-sheet .ai-card p,.ai-sheet .ai-card li,.ai-sheet .ai-card summary{color:var(--ai-ink2)!important;font-size:14px!important}
 /* 지난 업데이트 접기 — 누르는 곳 48px, 화살표 표시 (모든 앱·게임 같게) */
@@ -69,11 +72,11 @@ body:has(#ov[hidden]) #ver{display:none!important}
 .ai-sheet .ai-card .ai-st{color:var(--ai-ink)!important;font-size:15px!important}
 .ai-sheet .ai-row,.ai-sheet .ai-card .two,.ai-sheet .ai-card .row{display:flex!important;flex-wrap:wrap;gap:8px!important;grid-template-columns:none!important}
 .ai-sheet .ai-row>p,.ai-sheet .ai-row>.upbar{flex-basis:100%}
-.ai-sheet .ai-card .btn,.ai-sheet .ai-card button.btn{flex:1 1 0;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:44px!important;margin:0!important;padding:10px 14px!important;border:0!important;border-radius:12px!important;background:var(--ai-btn)!important;color:var(--ai-ink)!important;box-shadow:none!important;font:700 15px/1.3 NotoKR,system-ui,sans-serif!important}
+.ai-sheet .ai-card .btn,.ai-sheet .ai-card button.btn{flex:1 1 0;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:44px!important;margin:0!important;padding:10px 14px!important;border:0!important;border-radius:12px!important;background:var(--ai-btn)!important;color:var(--ai-ink)!important;box-shadow:none!important;font:700 15px/1.3 NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important}
 .ai-sheet .ai-upd .btn.pri,.ai-sheet .ai-upd .btn.main,.ai-sheet #updRow .btn.pri,.ai-sheet #updRow .btn.main{background:#FFE58A!important;color:#7A4F00!important;box-shadow:inset 0 0 0 1.5px #F5B400!important}
-.ai-sheet .ai-card input{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--ai-line)!important;border-radius:12px!important;background:var(--ai-bg)!important;color:var(--ai-ink)!important;font:15px NotoKR,system-ui,sans-serif}
+.ai-sheet .ai-card input{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--ai-line)!important;border-radius:12px!important;background:var(--ai-bg)!important;color:var(--ai-ink)!important;font:15px NotoKR,GameSym,GameEmoji,system-ui,sans-serif}
 .ai-sheet .note{margin:0!important;padding:10px 0!important;border:0!important;border-bottom:1px solid var(--ai-line)!important;background:none!important;border-radius:0!important}.ai-sheet .note:last-child{border-bottom:0!important}
-.ai-sheet .note b{display:block;font:800 14px NotoKR,system-ui,sans-serif!important;color:var(--ai-ink)!important}.ai-sheet .note ul{margin:4px 0 0;padding-left:18px}
+.ai-sheet .note b{display:block;font:800 14px NotoKR,GameSym,GameEmoji,system-ui,sans-serif!important;color:var(--ai-ink)!important}.ai-sheet .note ul{margin:4px 0 0;padding-left:18px}
 .ai-sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--ai-line);margin:0 auto 12px}
 .ai-sheet .shx{color:var(--ai-ink2)!important}
 
@@ -201,8 +204,8 @@ body:has(#ov[hidden]) #ver{display:none!important}
 
 
 
-<script src="config.js?v=1.0.15"></script>
-<script src="app-info.js?v=1.0.15"></script>
-<script src="game.js?v=1.0.15"></script>
+<script src="config.js?v=1.0.16"></script>
+<script src="app-info.js?v=1.0.16"></script>
+<script src="game.js?v=1.0.16"></script>
 </body>
 </html>
